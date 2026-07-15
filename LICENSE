@@ -1,0 +1,125 @@
+PROPRIETARY SOFTWARE LICENSE
+============================
+
+DeliveryOS — Plataforma SaaS de Cardápio e Delivery Multi-Restaurante
+
+Copyright (c) 2026 David Wendel Batista dos Santos Valois.
+All Rights Reserved. Todos os direitos reservados.
+
+LinkedIn do titular: https://www.linkedin.com/in/david-wendel-10296b418
+
+
+1. TITULARIDADE
+---------------
+Este software, incluindo, mas não se limitando a, seu código-fonte, código
+objeto, documentação, arte, layouts, textos, marcas, logotipos, banco de
+dados, algoritmos, integrações e quaisquer outros ativos aqui contidos
+(coletivamente, o "Software"), é de propriedade exclusiva de
+David Wendel Batista dos Santos Valois ("Titular"), estando protegido
+pela legislação brasileira e internacional de direitos autorais,
+propriedade intelectual e concorrência.
+
+
+2. LICENÇA CONCEDIDA
+--------------------
+Nenhuma licença de uso, cópia, modificação, distribuição, sublicenciamento,
+comercialização, engenharia reversa, descompilação, tradução, adaptação,
+disponibilização ao público, comunicação ao público, incorporação em outros
+produtos ou serviços, treinamento de modelos de inteligência artificial,
+ou qualquer outra forma de aproveitamento econômico ou não-econômico do
+Software é concedida por este arquivo.
+
+O acesso público a este repositório, quando existente, tem finalidade
+exclusivamente de PORTFÓLIO e AVALIAÇÃO TÉCNICA. A visualização do código
+NÃO transfere quaisquer direitos ao visualizador.
+
+Qualquer uso do Software depende de LICENÇA ESCRITA, PRÉVIA E EXPRESSA
+do Titular, formalizada em contrato específico.
+
+
+3. VEDAÇÕES EXPRESSAS
+---------------------
+É expressamente PROIBIDO, sem autorização prévia e escrita do Titular:
+
+  (a) copiar, reproduzir, no todo ou em parte, o Software;
+  (b) modificar, adaptar, traduzir, criar obras derivadas ou trabalhos
+      baseados no Software;
+  (c) distribuir, publicar, sublicenciar, vender, alugar, arrendar,
+      emprestar ou transferir o Software a terceiros, gratuita ou
+      onerosamente;
+  (d) descompilar, desmontar, aplicar engenharia reversa ou tentar
+      derivar o código-fonte a partir de qualquer artefato do Software;
+  (e) remover, ocultar ou alterar quaisquer avisos de copyright, marcas,
+      logotipos ou identificações de titularidade;
+  (f) utilizar o Software, no todo ou em parte, para treinar, ajustar,
+      alimentar ou avaliar modelos de inteligência artificial, machine
+      learning, redes neurais ou similares;
+  (g) utilizar o Software para prestar serviços a terceiros, hospedar
+      versões próprias ou disponibilizá-lo como SaaS/PaaS;
+  (h) usar as marcas, nomes comerciais, identidade visual ou expressões
+      distintivas do Software, incluindo "DeliveryOS", sem autorização.
+
+
+4. CONTRIBUIÇÕES
+----------------
+Este é um repositório de código proprietário. Contribuições externas
+(pull requests, patches, sugestões) NÃO são aceitas, salvo mediante
+convite formal do Titular. Qualquer contribuição recebida será
+considerada cessão gratuita, total, definitiva, irrevogável e
+irretratável dos direitos patrimoniais ao Titular.
+
+
+5. AUSÊNCIA DE GARANTIAS
+------------------------
+O SOFTWARE É FORNECIDO "COMO ESTÁ" ("AS IS"), SEM GARANTIA DE QUALQUER
+NATUREZA, EXPRESSA OU IMPLÍCITA, INCLUINDO, MAS NÃO SE LIMITANDO A,
+GARANTIAS DE COMERCIABILIDADE, ADEQUAÇÃO A UM PROPÓSITO ESPECÍFICO,
+TÍTULO OU NÃO VIOLAÇÃO.
+
+
+6. LIMITAÇÃO DE RESPONSABILIDADE
+--------------------------------
+EM NENHUMA HIPÓTESE O TITULAR SERÁ RESPONSÁVEL POR QUAISQUER DANOS
+DIRETOS, INDIRETOS, INCIDENTAIS, ESPECIAIS, CONSEQUENCIAIS, PUNITIVOS OU
+LUCROS CESSANTES, DECORRENTES OU RELACIONADOS AO USO OU IMPOSSIBILIDADE
+DE USO DO SOFTWARE, AINDA QUE PREVIAMENTE ADVERTIDO DA POSSIBILIDADE DE
+TAIS DANOS.
+
+
+7. VIOLAÇÃO E MEDIDAS CABÍVEIS
+------------------------------
+A violação desta Licença sujeita o infrator às sanções civis e criminais
+aplicáveis, incluindo, mas não se limitando a:
+
+  • Lei nº 9.610/1998 (Direitos Autorais);
+  • Lei nº 9.279/1996 (Propriedade Industrial);
+  • Lei nº 9.609/1998 (Software);
+  • Lei nº 13.709/2018 (LGPD);
+  • Código Civil, Código Penal e legislação correlata.
+
+O Titular reserva-se o direito de adotar todas as medidas judiciais e
+extrajudiciais cabíveis, inclusive medidas cautelares, indenização por
+perdas e danos, lucros cessantes e busca e apreensão.
+
+
+8. LEI APLICÁVEL E FORO
+-----------------------
+Esta Licença é regida pelas leis da República Federativa do Brasil.
+Fica eleito o foro do domicílio do Titular para dirimir quaisquer
+controvérsias, com renúncia expressa a qualquer outro, por mais
+privilegiado que seja.
+
+
+9. CONTATO PARA LICENCIAMENTO
+-----------------------------
+Para solicitar autorização de uso, licenciamento comercial, parcerias
+ou quaisquer outros assuntos relacionados ao Software, contate o
+Titular pelo LinkedIn:
+
+    https://www.linkedin.com/in/david-wendel-10296b418
+
+
+================================================================================
+DeliveryOS® — Todos os direitos reservados.
+© 2026 David Wendel Batista dos Santos Valois.
+================================================================================

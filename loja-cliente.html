@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pizzaria do Zé — DeliveryOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #FAFAF8;
+  --white:     #FFFFFF;
+  --ink:       #111111;
+  --ink2:      #444444;
+  --ink3:      #888888;
+  --ink4:      #BBBBBB;
+  --line:      #EBEBEB;
+  --line2:     #F0F0F0;
+  --orange:    #FF5500;
+  --orange-l:  #FFF1EB;
+  --orange-m:  #FFD9C9;
+  --green:     #1A6B3A;
+  --green-l:   #E8F5EE;
+  --red:       #CC2200;
+  --red-l:     #FFF0EE;
+  --yellow:    #F59E0B;
+  --card-r:    14px;
+  --shadow:    0 2px 12px rgba(0,0,0,.06);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,.12);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg); color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* ═══ TOPBAR ═══ */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--white); border-bottom: 1px solid var(--line);
+  padding: 0 20px; height: 52px;
+  display: flex; align-items: center; gap: 12px;
+}
+.topbar-logo {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 16px; font-weight: 800; color: var(--ink);
+  text-decoration: none; letter-spacing: -.02em;
+}
+.topbar-logo em { color: var(--orange); font-style: normal; }
+.topbar-spacer { flex: 1; }
+.topbar-search {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg); border: 1.5px solid var(--line);
+  border-radius: 100px; padding: 6px 14px;
+  width: 240px; transition: border-color .15s;
+}
+.topbar-search:focus-within { border-color: var(--orange); }
+.topbar-search input {
+  background: none; border: none; outline: none;
+  font-family: 'Inter', sans-serif; font-size: 13px;
+  color: var(--ink); width: 100%;
+}
+.topbar-search input::placeholder { color: var(--ink3); }
+
+/* ═══ HERO BANNER ═══ */
+.banner {
+  position: relative; height: 220px; overflow: hidden;
+  background: linear-gradient(135deg, #1a0800 0%, #3d1200 40%, #7a2400 100%);
+}
+.banner-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; opacity: .3;
+}
+.banner-noise {
+  position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+  background-size: 120px; opacity: .6;
+}
+.banner-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,.7) 0%, transparent 60%);
+}
+.banner-emojis {
+  position: absolute; top: 20px; right: 24px;
+  font-size: 64px; line-height: 1; opacity: .25;
+  filter: grayscale(1);
+}
+.banner-content {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 20px 24px; display: flex; align-items: flex-end; gap: 16px;
+}
+.banner-logo {
+  width: 72px; height: 72px; border-radius: 16px;
+  background: var(--white); border: 3px solid var(--white);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; flex-shrink: 0;
+  box-shadow: 0 4px 20px rgba(0,0,0,.3);
+}
+.banner-info { flex: 1; }
+.banner-name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 24px; font-weight: 800; color: white;
+  line-height: 1.1; margin-bottom: 6px; letter-spacing: -.02em;
+}
+.banner-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+.banner-chip {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12px; color: rgba(255,255,255,.85); font-weight: 500;
+}
+.banner-dot { color: rgba(255,255,255,.3); }
+
+/* ═══ STICKY INFO BAR ═══ */
+.info-bar {
+  position: sticky; top: 52px; z-index: 40;
+  background: var(--white); border-bottom: 1px solid var(--line);
+  padding: 0 20px;
+}
+.info-bar-inner {
+  display: flex; align-items: center; gap: 20px;
+  height: 48px; max-width: 1100px; margin: 0 auto;
+}
+.info-chip {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 500; color: var(--ink2);
+  white-space: nowrap; flex-shrink: 0;
+}
+.info-chip .ic { font-size: 14px; }
+.info-sep { width: 1px; height: 18px; background: var(--line); flex-shrink: 0; }
+.info-bar-spacer { flex: 1; }
+.open-badge {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--green-l); color: var(--green);
+  font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 100px;
+  flex-shrink: 0;
+}
+.open-dot {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+/* ═══ LAYOUT ═══ */
+.page-wrap {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 360px;
+  gap: 24px; padding: 24px 20px 120px;
+  align-items: start;
+}
+.store-main { min-width: 0; }
+
+/* ═══ CAT NAV ═══ */
+.cat-nav {
+  display: flex; gap: 6px; overflow-x: auto;
+  padding-bottom: 2px; margin-bottom: 24px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.cat-nav::-webkit-scrollbar { display: none; }
+.cat-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 16px; border-radius: 100px;
+  border: 1.5px solid var(--line); background: var(--white);
+  font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+  color: var(--ink2); cursor: pointer; white-space: nowrap;
+  transition: all .15s;
+}
+.cat-btn:hover { border-color: var(--orange-m); color: var(--ink); }
+.cat-btn.active {
+  background: var(--orange); border-color: var(--orange);
+  color: white;
+}
+
+/* ═══ PROMO BANNER ═══ */
+.promo-strip {
+  background: linear-gradient(135deg, var(--orange) 0%, #ff8c42 100%);
+  border-radius: var(--card-r); padding: 14px 18px;
+  display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+  cursor: pointer; transition: transform .15s;
+}
+.promo-strip:hover { transform: scale(1.01); }
+.promo-strip-icon { font-size: 28px; }
+.promo-strip-text { flex: 1; }
+.promo-strip-title { font-size: 14px; font-weight: 700; color: white; }
+.promo-strip-sub { font-size: 12px; color: rgba(255,255,255,.8); margin-top: 2px; }
+.promo-strip-code {
+  background: rgba(255,255,255,.2); color: white;
+  font-size: 12px; font-weight: 700; padding: 4px 10px;
+  border-radius: 6px; letter-spacing: .06em; border: 1px dashed rgba(255,255,255,.5);
+}
+
+/* ═══ SECTION TITLE ═══ */
+.sec-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 18px; font-weight: 800; letter-spacing: -.02em;
+  margin-bottom: 12px; color: var(--ink);
+  display: flex; align-items: center; gap: 8px;
+}
+.sec-count {
+  font-size: 12px; font-weight: 500; color: var(--ink3);
+  background: var(--line2); padding: 2px 8px; border-radius: 20px;
+}
+
+/* ═══ PRODUCTS GRID ═══ */
+.products-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 32px; }
+
+.prod-card {
+  background: var(--white); border-radius: var(--card-r);
+  border: 1.5px solid var(--line); overflow: hidden;
+  cursor: pointer; transition: all .2s;
+  position: relative;
+}
+.prod-card:hover {
+  border-color: var(--orange-m);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.prod-card.sold-out { opacity: .6; }
+
+.prod-img {
+  height: 130px; background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 52px; position: relative; overflow: hidden;
+}
+.prod-img-bg {
+  position: absolute; inset: 0;
+  opacity: .12;
+}
+.prod-badges {
+  position: absolute; top: 8px; left: 8px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 700; padding: 3px 7px;
+  border-radius: 100px; letter-spacing: .04em; text-transform: uppercase;
+  backdrop-filter: blur(4px);
+}
+.badge-new     { background: rgba(255,184,0,.9); color: #7a4a00; }
+.badge-promo   { background: rgba(255,85,0,.9); color: white; }
+.badge-popular { background: rgba(255,255,255,.9); color: var(--ink); }
+.badge-out     { background: rgba(0,0,0,.7); color: white; }
+
+.prod-body { padding: 12px 14px 14px; }
+.prod-name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 14px; font-weight: 700; line-height: 1.3;
+  letter-spacing: -.01em; margin-bottom: 5px;
+}
+.prod-desc {
+  font-size: 12px; color: var(--ink3); line-height: 1.5;
+  margin-bottom: 10px;
+  display: -webkit-box; -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical; overflow: hidden;
+}
+.prod-footer { display: flex; align-items: center; justify-content: space-between; }
+.prod-price-wrap { display: flex; flex-direction: column; }
+.prod-old { font-size: 11px; color: var(--ink4); text-decoration: line-through; }
+.prod-price {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 17px; font-weight: 800; color: var(--green);
+  letter-spacing: -.02em;
+}
+.add-btn {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: var(--orange); border: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 20px; color: white; font-weight: 300;
+  transition: all .15s; flex-shrink: 0;
+}
+.add-btn:hover { background: #e04800; transform: scale(1.1); }
+.add-btn:active { transform: scale(.95); }
+.add-btn:disabled { background: var(--line); color: var(--ink4); cursor: not-allowed; transform: none; }
+
+/* ═══ CART SIDEBAR (desktop) ═══ */
+.cart-sidebar {
+  position: sticky; top: 116px;
+  background: var(--white); border-radius: 16px;
+  border: 1.5px solid var(--line);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+.cart-header {
+  padding: 16px 20px; border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; gap: 8px;
+}
+.cart-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 16px; font-weight: 800; letter-spacing: -.02em;
+}
+.cart-count {
+  background: var(--orange); color: white;
+  font-size: 11px; font-weight: 700; padding: 2px 8px;
+  border-radius: 100px; margin-left: auto;
+}
+
+.cart-body { padding: 12px 16px; max-height: 340px; overflow-y: auto; }
+.cart-body::-webkit-scrollbar { width: 3px; }
+.cart-body::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+
+.cart-empty {
+  text-align: center; padding: 32px 16px;
+  color: var(--ink3); font-size: 13px;
+}
+.cart-empty .ce-icon { font-size: 40px; margin-bottom: 8px; }
+.cart-empty .ce-title { font-weight: 600; margin-bottom: 4px; }
+
+.cart-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--line2);
+  animation: slideIn .25s ease;
+}
+.cart-item:last-child { border: none; }
+@keyframes slideIn { from{opacity:0;transform:translateX(12px)} to{opacity:1;transform:translateX(0)} }
+.ci-emoji {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--bg); display: flex; align-items: center;
+  justify-content: center; font-size: 20px; flex-shrink: 0;
+}
+.ci-info { flex: 1; min-width: 0; }
+.ci-name { font-size: 13px; font-weight: 600; }
+.ci-extras { font-size: 11px; color: var(--ink3); margin-top: 2px; line-height: 1.4; }
+.ci-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+.ci-price { font-size: 13px; font-weight: 700; color: var(--green); }
+.ci-qty {
+  display: flex; align-items: center; gap: 6px;
+}
+.ci-qty-btn {
+  width: 22px; height: 22px; border-radius: 6px;
+  border: 1.5px solid var(--line); background: var(--white);
+  font-size: 14px; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; line-height: 1;
+  color: var(--ink2); transition: all .1s; font-weight: 600;
+}
+.ci-qty-btn:hover { border-color: var(--orange); color: var(--orange); }
+.ci-qty-num { font-size: 13px; font-weight: 700; min-width: 16px; text-align: center; }
+
+.cart-footer { padding: 12px 16px; border-top: 1px solid var(--line); }
+.coupon-row {
+  display: flex; gap: 6px; margin-bottom: 12px;
+}
+.coupon-input {
+  flex: 1; padding: 8px 12px;
+  background: var(--bg); border: 1.5px solid var(--line);
+  border-radius: 8px; font-family: 'Inter', sans-serif;
+  font-size: 12px; font-weight: 600; color: var(--ink);
+  text-transform: uppercase; outline: none; letter-spacing: .04em;
+  transition: border-color .15s;
+}
+.coupon-input:focus { border-color: var(--orange); }
+.coupon-btn {
+  padding: 8px 14px; border-radius: 8px;
+  background: var(--bg); border: 1.5px solid var(--line);
+  font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 700;
+  color: var(--ink2); cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.coupon-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+.coupon-applied {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--green-l); border: 1px solid rgba(26,107,58,.15);
+  border-radius: 8px; padding: 8px 12px; margin-bottom: 12px;
+  font-size: 12px; color: var(--green); font-weight: 600;
+}
+.coupon-applied-remove {
+  margin-left: auto; cursor: pointer; opacity: .6;
+  font-size: 16px; line-height: 1; transition: opacity .15s;
+}
+.coupon-applied-remove:hover { opacity: 1; }
+
+.price-breakdown { display: grid; gap: 7px; margin-bottom: 12px; }
+.pb-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink2); }
+.pb-row.discount { color: var(--green); font-weight: 600; }
+.pb-divider { height: 1px; background: var(--line); }
+.pb-total { display: flex; justify-content: space-between; }
+.pb-total-label {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 15px; font-weight: 800;
+}
+.pb-total-value {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 18px; font-weight: 800; color: var(--green);
+}
+
+.checkout-btn {
+  width: 100%; padding: 14px;
+  background: var(--orange); color: white; border: none;
+  border-radius: 10px; font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 15px; font-weight: 800; letter-spacing: -.01em;
+  cursor: pointer; transition: all .15s;
+  box-shadow: 0 4px 20px rgba(255,85,0,.3);
+}
+.checkout-btn:hover { background: #e04800; box-shadow: 0 6px 28px rgba(255,85,0,.4); }
+.checkout-btn:active { transform: scale(.98); }
+.checkout-btn:disabled { background: var(--line); color: var(--ink4); box-shadow: none; cursor: not-allowed; }
+
+/* ═══ MOBILE CART BUTTON ═══ */
+.mobile-cart-bar {
+  display: none;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 80;
+  padding: 12px 16px 24px;
+  background: linear-gradient(to top, var(--white) 70%, transparent);
+}
+.mobile-cart-btn {
+  width: 100%; padding: 15px 20px;
+  background: var(--orange); color: white; border: none;
+  border-radius: 14px; font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 15px; font-weight: 800; letter-spacing: -.01em;
+  cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 6px 28px rgba(255,85,0,.4);
+}
+.mcb-left { display: flex; align-items: center; gap: 10px; }
+.mcb-badge {
+  background: rgba(255,255,255,.25); border-radius: 8px;
+  padding: 2px 8px; font-size: 13px; font-weight: 700;
+}
+
+/* ═══ PRODUCT MODAL ═══ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,.5); backdrop-filter: blur(4px);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.product-modal {
+  background: var(--white); width: 100%; max-width: 520px;
+  border-radius: 20px 20px 0 0;
+  max-height: 90vh; overflow-y: auto;
+  transform: translateY(40px); transition: transform .3s cubic-bezier(.22,.68,0,1.2);
+}
+.modal-overlay.open .product-modal { transform: translateY(0); }
+.product-modal::-webkit-scrollbar { display: none; }
+
+.pm-img {
+  height: 220px; display: flex; align-items: center;
+  justify-content: center; font-size: 90px; position: relative;
+}
+.pm-drag { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 36px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.5); }
+.pm-close {
+  position: absolute; top: 12px; right: 16px;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(0,0,0,.3); display: flex; align-items: center;
+  justify-content: center; cursor: pointer; color: white; font-size: 18px;
+  line-height: 1; transition: background .15s;
+}
+.pm-close:hover { background: rgba(0,0,0,.5); }
+
+.pm-body { padding: 20px; }
+.pm-badges { display: flex; gap: 6px; margin-bottom: 10px; }
+.pm-name {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 22px; font-weight: 800; letter-spacing: -.02em;
+  line-height: 1.1; margin-bottom: 8px;
+}
+.pm-desc { font-size: 14px; color: var(--ink2); line-height: 1.7; margin-bottom: 16px; }
+.pm-price-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.pm-price {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 26px; font-weight: 800; color: var(--green);
+}
+.pm-old { font-size: 15px; color: var(--ink4); text-decoration: line-through; }
+
+/* Variações */
+.pm-section-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 14px; font-weight: 800; margin-bottom: 2px; letter-spacing: -.01em;
+}
+.pm-section-sub { font-size: 12px; color: var(--ink3); margin-bottom: 10px; }
+.pm-section { margin-bottom: 20px; }
+.pm-required {
+  display: inline-block; background: var(--orange-l); color: var(--orange);
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+  text-transform: uppercase; letter-spacing: .06em; margin-left: 6px; vertical-align: middle;
+}
+.pm-optional {
+  display: inline-block; background: var(--line2); color: var(--ink3);
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px;
+  text-transform: uppercase; letter-spacing: .06em; margin-left: 6px; vertical-align: middle;
+}
+
+.variation-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.variation-btn {
+  padding: 10px 8px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: var(--white);
+  cursor: pointer; text-align: center; transition: all .15s;
+}
+.variation-btn:hover { border-color: var(--orange-m); }
+.variation-btn.selected { border-color: var(--orange); background: var(--orange-l); }
+.vb-name { font-size: 12px; font-weight: 700; }
+.vb-size { font-size: 10px; color: var(--ink3); margin-top: 2px; }
+.vb-price { font-size: 12px; font-weight: 700; color: var(--green); margin-top: 4px; }
+
+.extras-list { display: grid; gap: 8px; }
+.extra-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: var(--white);
+  cursor: pointer; transition: all .15s;
+}
+.extra-item:hover { border-color: var(--orange-m); }
+.extra-item.selected { border-color: var(--orange); background: var(--orange-l); }
+.extra-name { font-size: 13px; font-weight: 600; flex: 1; }
+.extra-price { font-size: 13px; font-weight: 700; color: var(--green); margin-right: 8px; }
+.extra-check {
+  width: 20px; height: 20px; border-radius: 6px;
+  border: 2px solid var(--line); flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s; font-size: 11px;
+}
+.extra-item.selected .extra-check {
+  background: var(--orange); border-color: var(--orange); color: white;
+}
+
+.pm-obs {
+  margin-bottom: 20px;
+}
+.pm-obs textarea {
+  width: 100%; padding: 10px 14px; min-height: 70px; resize: none;
+  background: var(--bg); border: 1.5px solid var(--line);
+  border-radius: 10px; font-family: 'Inter', sans-serif;
+  font-size: 13px; color: var(--ink); outline: none;
+  transition: border-color .15s;
+}
+.pm-obs textarea:focus { border-color: var(--orange); }
+.pm-obs textarea::placeholder { color: var(--ink4); }
+
+.pm-add-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 20px; border-top: 1px solid var(--line);
+  background: var(--white); position: sticky; bottom: 0;
+}
+.pm-qty {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg); border-radius: 10px; padding: 4px;
+}
+.pm-qty-btn {
+  width: 34px; height: 34px; border-radius: 8px;
+  border: none; background: var(--white); font-size: 18px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  font-weight: 600; color: var(--ink2); transition: all .15s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+}
+.pm-qty-btn:hover { color: var(--orange); }
+.pm-qty-num { font-size: 16px; font-weight: 700; min-width: 28px; text-align: center; }
+.pm-add-btn {
+  flex: 1; padding: 14px;
+  background: var(--orange); color: white; border: none;
+  border-radius: 10px; font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 15px; font-weight: 800; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: all .15s; box-shadow: 0 4px 16px rgba(255,85,0,.3);
+}
+.pm-add-btn:hover { background: #e04800; }
+.pm-add-btn:active { transform: scale(.98); }
+
+/* ═══ CHECKOUT MODAL ═══ */
+.checkout-overlay {
+  position: fixed; inset: 0; z-index: 110;
+  background: rgba(0,0,0,.5); backdrop-filter: blur(4px);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.checkout-overlay.open { opacity: 1; pointer-events: all; }
+.checkout-modal {
+  background: var(--white); width: 100%; max-width: 520px;
+  border-radius: 20px 20px 0 0; max-height: 92vh; overflow-y: auto;
+  transform: translateY(40px); transition: transform .3s cubic-bezier(.22,.68,0,1.2);
+}
+.checkout-overlay.open .checkout-modal { transform: translateY(0); }
+.checkout-modal::-webkit-scrollbar { display: none; }
+
+.cm-header {
+  padding: 16px 20px; display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--line); position: sticky; top: 0;
+  background: var(--white); z-index: 1;
+}
+.cm-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 18px; font-weight: 800; letter-spacing: -.02em;
+}
+.cm-close {
+  margin-left: auto; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 18px; line-height: 1; color: var(--ink3);
+  border: none; transition: background .15s;
+}
+.cm-close:hover { background: var(--line); }
+
+.cm-body { padding: 20px; }
+.cm-section { margin-bottom: 24px; }
+.cm-section-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 14px; font-weight: 800; letter-spacing: -.01em;
+  margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+}
+.cm-section-title .step-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--orange); color: white;
+  font-size: 11px; font-weight: 800; display: flex;
+  align-items: center; justify-content: center;
+}
+
+.addr-input-wrap { position: relative; }
+.addr-input {
+  width: 100%; padding: 12px 14px 12px 40px;
+  background: var(--bg); border: 1.5px solid var(--line);
+  border-radius: 10px; font-family: 'Inter', sans-serif;
+  font-size: 14px; color: var(--ink); outline: none;
+  transition: border-color .15s;
+}
+.addr-input:focus { border-color: var(--orange); }
+.addr-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; }
+
+.delivery-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.delivery-opt {
+  padding: 12px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: var(--white);
+  cursor: pointer; transition: all .15s; text-align: center;
+}
+.delivery-opt:hover { border-color: var(--orange-m); }
+.delivery-opt.selected { border-color: var(--orange); background: var(--orange-l); }
+.do-icon { font-size: 22px; margin-bottom: 4px; }
+.do-label { font-size: 12px; font-weight: 700; }
+.do-sub { font-size: 11px; color: var(--ink3); margin-top: 2px; }
+
+.pay-methods { display: grid; gap: 8px; }
+.pay-method {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px; border-radius: 10px;
+  border: 1.5px solid var(--line); cursor: pointer; transition: all .15s;
+}
+.pay-method:hover { border-color: var(--orange-m); }
+.pay-method.selected { border-color: var(--orange); background: var(--orange-l); }
+.pm-icon-wrap {
+  width: 36px; height: 36px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  background: var(--bg); flex-shrink: 0;
+}
+.pm-label { font-size: 13px; font-weight: 700; }
+.pm-desc { font-size: 11px; color: var(--ink3); margin-top: 1px; }
+.pm-check {
+  margin-left: auto; width: 20px; height: 20px; border-radius: 50%;
+  border: 2px solid var(--line); flex-shrink: 0; transition: all .15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.pay-method.selected .pm-check { background: var(--orange); border-color: var(--orange); }
+.pay-method.selected .pm-check::after { content: '✓'; color: white; font-size: 10px; font-weight: 700; }
+
+.order-summary {
+  background: var(--bg); border-radius: 12px; padding: 14px;
+}
+.os-item { display: flex; justify-content: space-between; font-size: 13px; padding: 4px 0; }
+.os-item.total {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 16px; font-weight: 800; padding-top: 10px;
+  margin-top: 6px; border-top: 1px solid var(--line);
+}
+.os-item.total .osi-val { color: var(--green); }
+
+.confirm-btn {
+  width: 100%; padding: 16px;
+  background: var(--orange); color: white; border: none;
+  border-radius: 12px; font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 16px; font-weight: 800; cursor: pointer;
+  box-shadow: 0 6px 24px rgba(255,85,0,.35);
+  transition: all .15s; letter-spacing: -.01em; margin-top: 16px;
+}
+.confirm-btn:hover { background: #e04800; }
+
+/* ═══ SUCCESS STATE ═══ */
+.success-screen {
+  display: none; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 48px 24px; text-align: center;
+}
+.success-screen.show { display: flex; }
+.success-icon {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: var(--green-l); display: flex; align-items: center;
+  justify-content: center; font-size: 36px; margin-bottom: 20px;
+  animation: pop .4s cubic-bezier(.22,.68,0,1.6);
+}
+@keyframes pop { from{transform:scale(0)} to{transform:scale(1)} }
+.success-title {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 24px; font-weight: 800; margin-bottom: 8px; letter-spacing: -.02em;
+}
+.success-sub { font-size: 14px; color: var(--ink2); line-height: 1.6; max-width: 280px; }
+.order-num {
+  background: var(--orange-l); border: 1px solid var(--orange-m);
+  border-radius: 12px; padding: 14px 24px; margin: 20px 0;
+}
+.order-num-label { font-size: 11px; color: var(--ink3); text-transform: uppercase; letter-spacing: .08em; }
+.order-num-val {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 28px; font-weight: 800; color: var(--orange); letter-spacing: -.02em;
+}
+
+.track-steps { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 280px; margin-bottom: 24px; }
+.track-step {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 13px; font-weight: 500; color: var(--ink3);
+}
+.track-step.done { color: var(--ink2); }
+.track-step.active { color: var(--orange); font-weight: 700; }
+.ts-dot {
+  width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; border: 2px solid var(--line); color: var(--ink4);
+}
+.track-step.done .ts-dot { background: var(--green-l); border-color: var(--green); color: var(--green); }
+.track-step.active .ts-dot { background: var(--orange-l); border-color: var(--orange); color: var(--orange); animation: pulse-ring 2s ease infinite; }
+@keyframes pulse-ring { 0%{box-shadow:0 0 0 0 rgba(255,85,0,.3)} 70%{box-shadow:0 0 0 8px rgba(255,85,0,0)} 100%{box-shadow:0 0 0 0 rgba(255,85,0,0)} }
+
+/* ═══ TOAST ═══ */
+.toast-wrap { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); z-index: 200; }
+.toast {
+  background: var(--ink); color: white;
+  padding: 10px 18px; border-radius: 100px;
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+  animation: toastPop .3s ease;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.3);
+}
+@keyframes toastPop { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+/* ═══ RESPONSIVE ═══ */
+@media (max-width: 768px) {
+  .page-wrap { grid-template-columns: 1fr; padding: 16px 16px 120px; }
+  .cart-sidebar { display: none; }
+  .mobile-cart-bar { display: block; }
+  .topbar-search { display: none; }
+  .banner { height: 180px; }
+  .banner-name { font-size: 20px; }
+  .products-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .info-bar { padding: 0 12px; }
+  .info-bar-inner {
+    height: 44px;
+    gap: 10px;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .info-bar-inner::-webkit-scrollbar { display: none; }
+  .info-sep,
+  .info-bar-spacer { flex-shrink: 0; }
+  .info-chip {
+    white-space: nowrap;
+    font-size: 11px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .open-badge { flex-shrink: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ TOPBAR ═══ -->
+<nav class="topbar">
+  <a class="topbar-logo" href="#">Delivery<em>OS</em></a>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-search">
+    <span>🔍</span>
+    <input type="text" placeholder="Buscar na Pizzaria do Zé...">
+  </div>
+</nav>
+
+<!-- ═══ BANNER ═══ -->
+<div class="banner">
+  <div class="banner-noise"></div>
+  <div class="banner-overlay"></div>
+  <div class="banner-emojis">🍕🍕🍕</div>
+  <div class="banner-content">
+    <div class="banner-logo">🍕</div>
+    <div class="banner-info">
+      <div class="banner-name">Pizzaria do Zé</div>
+      <div class="banner-meta">
+        <span class="banner-chip">⭐ 4.8 <span style="opacity:.6">(2.140 avaliações)</span></span>
+        <span class="banner-dot">·</span>
+        <span class="banner-chip">🕐 30–45 min</span>
+        <span class="banner-dot">·</span>
+        <span class="banner-chip">📍 1,4 km</span>
+        <span class="banner-dot">·</span>
+        <span class="banner-chip">🛵 Grátis acima R$60</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ INFO BAR ═══ -->
+<div class="info-bar">
+  <div class="info-bar-inner">
+    <div class="info-chip"><span class="ic">🛵</span> Taxa: R$5,99</div>
+    <div class="info-sep"></div>
+    <div class="info-chip"><span class="ic">📦</span> Pedido mín: R$25</div>
+    <div class="info-sep"></div>
+    <div class="info-chip"><span class="ic">🕐</span> Fecha 23h00</div>
+    <div class="info-bar-spacer"></div>
+    <div class="open-badge"><div class="open-dot"></div> Aberto agora</div>
+  </div>
+</div>
+
+<!-- ═══ MAIN LAYOUT ═══ -->
+<div class="page-wrap">
+  <main class="store-main">
+
+    <!-- Cat Nav -->
+    <div class="cat-nav">
+      <button class="cat-btn active" onclick="filterSection(this,'destaques')">🔥 Destaques</button>
+      <button class="cat-btn" onclick="filterSection(this,'pizzas')">🍕 Pizzas</button>
+      <button class="cat-btn" onclick="filterSection(this,'entradas')">🥗 Entradas</button>
+      <button class="cat-btn" onclick="filterSection(this,'bebidas')">🥤 Bebidas</button>
+      <button class="cat-btn" onclick="filterSection(this,'sobremesas')">🍰 Sobremesas</button>
+      <button class="cat-btn" onclick="filterSection(this,'promocoes')">🎉 Promoções</button>
+    </div>
+
+    <!-- Promo Strip -->
+    <div class="promo-strip" onclick="applyCoupon('PROMO10',10)">
+      <div class="promo-strip-icon">🎟️</div>
+      <div class="promo-strip-text">
+        <div class="promo-strip-title">10% OFF no seu pedido!</div>
+        <div class="promo-strip-sub">Use o cupom na hora de fechar o pedido</div>
+      </div>
+      <div class="promo-strip-code">PROMO10</div>
+    </div>
+
+    <!-- DESTAQUES -->
+    <div id="sec-destaques">
+      <div class="sec-title">🔥 Destaques <span class="sec-count">4</span></div>
+      <div class="products-grid">
+
+        <div class="prod-card" onclick="openProduct('Margherita Especial','Molho de tomate artesanal, mussarela de búfala, manjericão fresco, azeite extravirgem e tomate cereja. A clássica mais pedida do Zé.','🍕','#fff4f0',38,42,['promo','popular'])">
+          <div class="prod-img" style="background:linear-gradient(135deg,#fff4f0,#ffe8df)">
+            <div style="font-size:64px">🍕</div>
+          </div>
+          <div class="prod-badges">
+            <span class="badge badge-popular">🔥 Mais pedida</span>
+            <span class="badge badge-promo">-10%</span>
+          </div>
+          <div class="prod-body">
+            <div class="prod-name">Margherita Especial</div>
+            <div class="prod-desc">Mussarela de búfala, manjericão fresco, tomate cereja, azeite extravirgem</div>
+            <div class="prod-footer">
+              <div class="prod-price-wrap">
+                <div class="prod-old">R$ 42,00</div>
+                <div class="prod-price">R$ 38,00</div>
+              </div>
+              <button class="add-btn" onclick="event.stopPropagation();quickAdd('Margherita Especial','🍕',38)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="prod-card" onclick="openProduct('Frango & Catupiry','Frango desfiado temperado na casa, catupiry original cremoso, azeitona verde e orégano. Favorita de sempre.','🍕','#f0f4ff',44,null,[])">
+          <div class="prod-img" style="background:linear-gradient(135deg,#f0f4ff,#dde6ff)">
+            <div style="font-size:64px">🍕</div>
+          </div>
+          <div class="prod-badges">
+            <span class="badge badge-popular">⭐ 4.9</span>
+          </div>
+          <div class="prod-body">
+            <div class="prod-name">Frango & Catupiry</div>
+            <div class="prod-desc">Frango desfiado temperado, catupiry original, azeitona, orégano</div>
+            <div class="prod-footer">
+              <div class="prod-price-wrap">
+                <div class="prod-price">R$ 44,00</div>
+              </div>
+              <button class="add-btn" onclick="event.stopPropagation();quickAdd('Frango & Catupiry','🍕',44)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="prod-card" onclick="openProduct('Combo Família','2 pizzas grandes à escolha + 1 Coca-Cola 2L. Perfeito para toda a família. Escolha os sabores na próxima tela.','🎉','#f0fff6',89,110,['promo'])">
+          <div class="prod-img" style="background:linear-gradient(135deg,#f0fff6,#d4f5e2)">
+            <div style="font-size:64px">🎉</div>
+          </div>
+          <div class="prod-badges">
+            <span class="badge badge-new">NOVO</span>
+            <span class="badge badge-promo">Economize R$21</span>
+          </div>
+          <div class="prod-body">
+            <div class="prod-name">Combo Família</div>
+            <div class="prod-desc">2 pizzas grandes à escolha + Coca-Cola 2L</div>
+            <div class="prod-footer">
+              <div class="prod-price-wrap">
+                <div class="prod-old">R$ 110,00</div>
+                <div class="prod-price">R$ 89,00</div>
+              </div>
+              <button class="add-btn" onclick="event.stopPropagation();quickAdd('Combo Família','🎉',89)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="prod-card" onclick="openProduct('4 Queijos Premium','Mussarela, gorgonzola, parmesão e provolone derretidos. Para os amantes de queijo. Disponível em P, M e G.','🍕','#fffbf0',46,null,[])">
+          <div class="prod-img" style="background:linear-gradient(135deg,#fffbf0,#fff0c5)">
+            <div style="font-size:64px">🍕</div>
+          </div>
+          <div class="prod-body">
+            <div class="prod-name">4 Queijos Premium</div>
+            <div class="prod-desc">Mussarela, gorgonzola, parmesão e provolone</div>
+            <div class="prod-footer">
+              <div class="prod-price-wrap">
+                <div class="prod-price">R$ 46,00</div>
+              </div>
+              <button class="add-btn" onclick="event.stopPropagation();quickAdd('4 Queijos Premium','🍕',46)">+</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BEBIDAS -->
+    <div id="sec-bebidas">
+      <div class="sec-title">🥤 Bebidas <span class="sec-count">5</span></div>
+      <div class="products-grid">
+
+        <div class="prod-card" onclick="openProduct('Coca-Cola 2L','Gelada, lacrada, entregue da geladeira direto para você.','🥤','#f0f4ff',14,null,[])">
+          <div class="prod-img" style="background:linear-gradient(135deg,#fff0f0,#ffd5d5)">
+            <div style="font-size:64px">🥤</div>
+          </div>
+          <div class="prod-body">
+            <div class="prod-name">Coca-Cola 2L</div>
+            <div class="prod-desc">Gelada, lacrada</div>
+            <div class="prod-footer">
+              <div class="prod-price-wrap"><div class="prod-price">R$ 14,00</div></div>
+              <button class="add-btn" onclick="event.stopPropagation();quickAdd('Coca-Cola 2L','🥤',14)">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="prod-card" onclick="openProduct('Suco Natural 500ml','Feito na hora com frutas frescas. Laranja, maracujá ou limão.','🍊','#fff8f0',12,null,[])">
+          <div class="prod-img" style="background:linear-gradient(135deg,#fff8f0,#ffe8c5)">
+            <div style="font-size:64px">🍊</div>
+          </div>
+          <div class="prod-badges"><span class="badge badge-new">Natural</span></div>
+          <div class="prod-body">
+            <div class="prod-name">Suco Natural 500ml</div>
+            <div class="prod-desc">Laranja, maracujá ou limão — feito na hora</div>
+            <div class="prod-footer">
+              <div class="prod-price-wrap"><div class="prod-price">R$ 12,00</div></div>
+              <button class="add-btn" onclick="event.stopPropagation();quickAdd('Suco Natural 500ml','🍊',12)">+</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SOBREMESAS -->
+    <div id="sec-sobremesas">
+      <div class="sec-title">🍰 Sobremesas <span class="sec-count">2</span></div>
+      <div class="products-grid">
+        <div class="prod-card" onclick="openProduct('Petit Gâteau','Bolo de chocolate quente com recheio líquido + 2 bolas de sorvete de creme. Finalize em grande estilo.','🍰','#fff0f8',22,null,[])">
+          <div class="prod-img" style="background:linear-gradient(135deg,#fff0f8,#ffd5ec)">
+            <div style="font-size:64px">🍰</div>
+          </div>
+          <div class="prod-badges"><span class="badge badge-popular">⭐ Favorito</span></div>
+          <div class="prod-body">
+            <div class="prod-name">Petit Gâteau</div>
+            <div class="prod-desc">Bolo quente com recheio líquido de chocolate + sorvete de creme</div>
+            <div class="prod-footer">
+              <div class="prod-price-wrap"><div class="prod-price">R$ 22,00</div></div>
+              <button class="add-btn" onclick="event.stopPropagation();quickAdd('Petit Gâteau','🍰',22)">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="prod-card" onclick="openProduct('Brownie com Sorvete','Brownie quentinho de chocolate belga + sorvete de creme + calda de chocolate. Uma perdição.','🍫','#f5f0ff',18,null,[])">
+          <div class="prod-img" style="background:linear-gradient(135deg,#f5f0ff,#e2d5ff)">
+            <div style="font-size:64px">🍫</div>
+          </div>
+          <div class="prod-body">
+            <div class="prod-name">Brownie com Sorvete</div>
+            <div class="prod-desc">Brownie quentinho + sorvete de creme + calda de chocolate</div>
+            <div class="prod-footer">
+              <div class="prod-price-wrap"><div class="prod-price">R$ 18,00</div></div>
+              <button class="add-btn" onclick="event.stopPropagation();quickAdd('Brownie com Sorvete','🍫',18)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ═══ CART SIDEBAR ═══ -->
+  <aside class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+      <div class="cart-title">Meu pedido</div>
+      <div class="cart-count" id="cartCount">0</div>
+    </div>
+
+    <div class="cart-body" id="cartBody">
+      <div class="cart-empty" id="cartEmpty">
+        <div class="ce-icon">🛒</div>
+        <div class="ce-title">Seu carrinho está vazio</div>
+        <div>Adicione itens para começar seu pedido</div>
+      </div>
+    </div>
+
+    <div class="cart-footer" id="cartFooter" style="display:none">
+      <div id="couponSection">
+        <div class="coupon-row" id="couponRow">
+          <input class="coupon-input" id="couponInput" type="text" placeholder="CUPOM">
+          <button class="coupon-btn" onclick="tryCoupon()">Aplicar</button>
+        </div>
+      </div>
+      <div id="couponApplied" style="display:none" class="coupon-applied">
+        🎟️ <span id="couponAppliedText">PROMO10 — 10% OFF</span>
+        <span class="coupon-applied-remove" onclick="removeCoupon()">×</span>
+      </div>
+
+      <div class="price-breakdown" id="priceBreakdown">
+        <div class="pb-row"><span>Subtotal</span><span id="pbSubtotal">R$ 0,00</span></div>
+        <div class="pb-row"><span>Taxa de entrega</span><span>R$ 5,99</span></div>
+        <div class="pb-row discount" id="pbDiscountRow" style="display:none"><span id="pbDiscountLabel">Cupom PROMO10</span><span id="pbDiscount">- R$ 0,00</span></div>
+        <div class="pb-divider"></div>
+        <div class="pb-total"><span class="pb-total-label">Total</span><span class="pb-total-value" id="pbTotal">R$ 0,00</span></div>
+      </div>
+
+      <button class="checkout-btn" id="checkoutBtn" onclick="openCheckout()">Fechar pedido →</button>
+    </div>
+  </aside>
+</div>
+
+<!-- ═══ MOBILE CART ═══ -->
+<div class="mobile-cart-bar" id="mobileCart" style="display:none">
+  <button class="mobile-cart-btn" onclick="openCheckout()">
+    <div class="mcb-left">
+      <span class="mcb-badge" id="mobileCartCount">0</span>
+      Ver carrinho
+    </div>
+    <span id="mobileCartTotal">R$ 0,00</span>
+  </button>
+</div>
+
+<!-- ═══ PRODUCT MODAL ═══ -->
+<div class="modal-overlay" id="productModal" onclick="if(event.target===this)closeProduct()">
+  <div class="product-modal">
+    <div class="pm-img" id="pmImg">
+      <div class="pm-drag"></div>
+      <div class="pm-close" onclick="closeProduct()">×</div>
+      <div id="pmEmoji" style="font-size:90px">🍕</div>
+    </div>
+    <div class="pm-body">
+      <div class="pm-badges" id="pmBadges"></div>
+      <div class="pm-name" id="pmName">Pizza Margherita</div>
+      <div class="pm-desc" id="pmDesc"></div>
+      <div class="pm-price-row">
+        <div class="pm-price" id="pmPrice">R$ 38,00</div>
+        <div class="pm-old" id="pmOld" style="display:none"></div>
+      </div>
+
+      <!-- Tamanho -->
+      <div class="pm-section">
+        <div class="pm-section-title">Escolha o tamanho <span class="pm-required">obrigatório</span></div>
+        <div class="pm-section-sub">Selecione 1 opção</div>
+        <div class="variation-grid" id="sizeGrid">
+          <div class="variation-btn selected" onclick="selectSize(this, 0)">
+            <div class="vb-name">Pequena</div>
+            <div class="vb-size">4 fatias</div>
+            <div class="vb-price" id="size-p">R$ 28,00</div>
+          </div>
+          <div class="variation-btn" onclick="selectSize(this, 10)">
+            <div class="vb-name">Média</div>
+            <div class="vb-size">6 fatias</div>
+            <div class="vb-price" id="size-m">R$ 38,00</div>
+          </div>
+          <div class="variation-btn" onclick="selectSize(this, 18)">
+            <div class="vb-name">Grande</div>
+            <div class="vb-size">8 fatias</div>
+            <div class="vb-price" id="size-g">R$ 46,00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Adicionais -->
+      <div class="pm-section">
+        <div class="pm-section-title">Adicionais <span class="pm-optional">opcional</span></div>
+        <div class="pm-section-sub">Até 3 opções</div>
+        <div class="extras-list">
+          <div class="extra-item" onclick="toggleExtra(this, 4, 'Borda de catupiry')">
+            <div class="extra-name">🧀 Borda de catupiry</div>
+            <div class="extra-price">+ R$ 4,00</div>
+            <div class="extra-check"></div>
+          </div>
+          <div class="extra-item" onclick="toggleExtra(this, 5, 'Borda de cheddar')">
+            <div class="extra-name">🟡 Borda de cheddar</div>
+            <div class="extra-price">+ R$ 5,00</div>
+            <div class="extra-check"></div>
+          </div>
+          <div class="extra-item" onclick="toggleExtra(this, 3, 'Bacon extra')">
+            <div class="extra-name">🥓 Bacon extra</div>
+            <div class="extra-price">+ R$ 3,00</div>
+            <div class="extra-check"></div>
+          </div>
+          <div class="extra-item" onclick="toggleExtra(this, 2, 'Queijo extra')">
+            <div class="extra-name">🧀 Queijo extra</div>
+            <div class="extra-price">+ R$ 2,00</div>
+            <div class="extra-check"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Obs -->
+      <div class="pm-obs">
+        <div class="pm-section-title" style="margin-bottom:8px">Observações <span class="pm-optional">opcional</span></div>
+        <textarea id="pmObs" placeholder="Ex: sem cebola, bem assada, cortar em 8 fatias..."></textarea>
+      </div>
+    </div>
+
+    <div class="pm-add-row">
+      <div class="pm-qty">
+        <button class="pm-qty-btn" onclick="changeQty(-1)">−</button>
+        <div class="pm-qty-num" id="pmQty">1</div>
+        <button class="pm-qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+      <button class="pm-add-btn" onclick="addToCart()">
+        <span>Adicionar</span>
+        <span id="pmAddTotal">R$ 38,00</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHECKOUT MODAL ═══ -->
+<div class="checkout-overlay" id="checkoutModal" onclick="if(event.target===this)closeCheckout()">
+  <div class="checkout-modal">
+    <div class="cm-header">
+      <div class="cm-title" id="checkoutTitle">Finalizar pedido</div>
+      <button class="cm-close" onclick="closeCheckout()">×</button>
+    </div>
+
+    <div id="checkoutContent">
+      <div class="cm-body">
+
+        <!-- Entrega -->
+        <div class="cm-section">
+          <div class="cm-section-title"><div class="step-num">1</div> Onde entregamos?</div>
+          <div class="delivery-opts" style="margin-bottom:12px;">
+            <div class="delivery-opt selected" onclick="selectDelivery(this,'delivery')">
+              <div class="do-icon">🛵</div>
+              <div class="do-label">Delivery</div>
+              <div class="do-sub">Em casa</div>
+            </div>
+            <div class="delivery-opt" onclick="selectDelivery(this,'pickup')">
+              <div class="do-icon">🏪</div>
+              <div class="do-label">Retirada</div>
+              <div class="do-sub">Grátis</div>
+            </div>
+          </div>
+          <div class="addr-input-wrap" id="addrWrap">
+            <span class="addr-icon">📍</span>
+            <input class="addr-input" type="text" placeholder="Rua, número, bairro — ex: Rua das Flores, 123, Moema">
+          </div>
+        </div>
+
+        <!-- Pagamento -->
+        <div class="cm-section">
+          <div class="cm-section-title"><div class="step-num">2</div> Como vai pagar?</div>
+          <div class="pay-methods">
+            <div class="pay-method selected" onclick="selectPay(this)">
+              <div class="pm-icon-wrap">💚</div>
+              <div><div class="pm-label">PIX</div><div class="pm-desc">Aprovação instantânea · QR Code gerado na próxima tela</div></div>
+              <div class="pm-check"></div>
+            </div>
+            <div class="pay-method" onclick="selectPay(this)">
+              <div class="pm-icon-wrap">💳</div>
+              <div><div class="pm-label">Cartão online</div><div class="pm-desc">Crédito ou débito · Pago agora</div></div>
+              <div class="pm-check"></div>
+            </div>
+            <div class="pay-method" onclick="selectPay(this)">
+              <div class="pm-icon-wrap">💵</div>
+              <div><div class="pm-label">Dinheiro na entrega</div><div class="pm-desc">Informe o troco que precisa</div></div>
+              <div class="pm-check"></div>
+            </div>
+            <div class="pay-method" onclick="selectPay(this)">
+              <div class="pm-icon-wrap">🎫</div>
+              <div><div class="pm-label">Vale-refeição na entrega</div><div class="pm-desc">VR, Alelo, Ticket, Sodexo</div></div>
+              <div class="pm-check"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resumo -->
+        <div class="cm-section">
+          <div class="cm-section-title"><div class="step-num">3</div> Resumo do pedido</div>
+          <div class="order-summary" id="orderSummary"></div>
+        </div>
+
+        <button class="confirm-btn" onclick="confirmOrder()">Confirmar pedido →</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">✓</div>
+      <div class="success-title">Pedido confirmado! 🎉</div>
+      <div class="success-sub">Sua pizza está sendo preparada com carinho. Acompanhe abaixo:</div>
+      <div class="order-num">
+        <div class="order-num-label">Número do pedido</div>
+        <div class="order-num-val">#1052</div>
+      </div>
+      <div class="track-steps">
+        <div class="track-step done"><div class="ts-dot">✓</div> Pedido recebido</div>
+        <div class="track-step active"><div class="ts-dot">👨‍🍳</div> Preparando seu pedido</div>
+        <div class="track-step"><div class="ts-dot">🛵</div> Saiu para entrega</div>
+        <div class="track-step"><div class="ts-dot">🎉</div> Entregue!</div>
+      </div>
+      <div style="font-size:13px;color:var(--ink3);text-align:center;max-width:260px;">
+        Você receberá uma notificação no WhatsApp quando o pedido sair para entrega
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ══════ STATE ══════
+let cart = [];
+let coupon = null;
+let currentProduct = null;
+let pmBasePrice = 0;
+let pmSizeExtra = 0;
+let pmExtras = [];
+let pmQty = 1;
+
+// ══════ CART ══════
+function updateCart() {
+  const count = cart.reduce((s,i) => s + i.qty, 0);
+  const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  const delivery = 5.99;
+  const discount = coupon ? (subtotal * coupon.pct / 100) : 0;
+  const total = subtotal + delivery - discount;
+
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('mobileCartCount').textContent = count;
+  document.getElementById('mobileCartTotal').textContent = fmt(total);
+
+  const cartBody = document.getElementById('cartBody');
+  const cartEmpty = document.getElementById('cartEmpty');
+  const cartFooter = document.getElementById('cartFooter');
+  const mobileCart = document.getElementById('mobileCart');
+
+  if (count === 0) {
+    cartEmpty.style.display = 'block';
+    cartFooter.style.display = 'none';
+    mobileCart.style.display = 'none';
+    return;
+  }
+
+  cartEmpty.style.display = 'none';
+  cartFooter.style.display = 'block';
+  mobileCart.style.display = 'block';
+
+  // Render items
+  let html = '';
+  cart.forEach((item, idx) => {
+    html += `
+      <div class="cart-item">
+        <div class="ci-emoji">${item.emoji}</div>
+        <div class="ci-info">
+          <div class="ci-name">${item.name}</div>
+          ${item.extras ? `<div class="ci-extras">${item.extras}</div>` : ''}
+          <div class="ci-bottom">
+            <div class="ci-price">${fmt(item.price)}</div>
+            <div class="ci-qty">
+              <button class="ci-qty-btn" onclick="cartQty(${idx},-1)">−</button>
+              <div class="ci-qty-num">${item.qty}</div>
+              <button class="ci-qty-btn" onclick="cartQty(${idx},1)">+</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  });
+  cartBody.innerHTML = html;
+
+  // Prices
+  document.getElementById('pbSubtotal').textContent = fmt(subtotal);
+  document.getElementById('pbTotal').textContent = fmt(total);
+  if (coupon) {
+    document.getElementById('pbDiscountRow').style.display = 'flex';
+    document.getElementById('pbDiscountLabel').textContent = `Cupom ${coupon.code}`;
+    document.getElementById('pbDiscount').textContent = `- ${fmt(discount)}`;
+  } else {
+    document.getElementById('pbDiscountRow').style.display = 'none';
+  }
+}
+
+function cartQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  updateCart();
+}
+
+function fmt(v) { return 'R$ ' + v.toFixed(2).replace('.',','); }
+
+// ══════ QUICK ADD ══════
+function quickAdd(name, emoji, price) {
+  const existing = cart.find(i => i.name === name);
+  if (existing) { existing.qty++; }
+  else { cart.push({ name, emoji, price, qty: 1, extras: '' }); }
+  updateCart();
+  showToast(`${emoji} ${name} adicionado!`);
+}
+
+// ══════ PRODUCT MODAL ══════
+function openProduct(name, desc, emoji, bg, price, oldPrice, badges) {
+  currentProduct = { name, emoji, price };
+  pmBasePrice = price; pmSizeExtra = 0; pmExtras = []; pmQty = 1;
+
+  document.getElementById('pmImg').style.background = `linear-gradient(135deg, ${bg}, ${bg}cc)`;
+  document.getElementById('pmEmoji').textContent = emoji;
+  document.getElementById('pmName').textContent = name;
+  document.getElementById('pmDesc').textContent = desc;
+  document.getElementById('pmPrice').textContent = fmt(price);
+  document.getElementById('pmQty').textContent = 1;
+
+  const oldEl = document.getElementById('pmOld');
+  if (oldPrice) { oldEl.textContent = fmt(oldPrice); oldEl.style.display = 'block'; }
+  else { oldEl.style.display = 'none'; }
+
+  // Reset size
+  document.querySelectorAll('#sizeGrid .variation-btn').forEach((b,i) => {
+    b.classList.toggle('selected', i === 0);
+  });
+  pmSizeExtra = 0;
+
+  // Reset extras
+  document.querySelectorAll('.extra-item').forEach(e => {
+    e.classList.remove('selected');
+    e.querySelector('.extra-check').textContent = '';
+  });
+
+  // Badges
+  const bmap = { promo: '<span class="badge badge-promo">Promoção</span>', popular: '<span class="badge badge-popular">🔥 Popular</span>', new: '<span class="badge badge-new">Novo</span>' };
+  document.getElementById('pmBadges').innerHTML = (badges||[]).map(b => bmap[b]||'').join('');
+
+  document.getElementById('pmObs').value = '';
+  updatePmTotal();
+  document.getElementById('productModal').classList.add('open');
+}
+
+function closeProduct() { document.getElementById('productModal').classList.remove('open'); }
+
+function updatePmTotal() {
+  const total = (pmBasePrice + pmSizeExtra + pmExtras.reduce((s,e) => s+e,0)) * pmQty;
+  document.getElementById('pmAddTotal').textContent = fmt(total);
+  document.getElementById('pmPrice').textContent = fmt(pmBasePrice + pmSizeExtra);
+}
+
+function selectSize(el, extra) {
+  document.querySelectorAll('#sizeGrid .variation-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  pmSizeExtra = extra; updatePmTotal();
+}
+
+function toggleExtra(el, price, name) {
+  el.classList.toggle('selected');
+  const check = el.querySelector('.extra-check');
+  if (el.classList.contains('selected')) {
+    check.textContent = '✓'; pmExtras.push(price);
+  } else {
+    check.textContent = ''; pmExtras.splice(pmExtras.indexOf(price), 1);
+  }
+  updatePmTotal();
+}
+
+function changeQty(d) {
+  pmQty = Math.max(1, pmQty + d);
+  document.getElementById('pmQty').textContent = pmQty;
+  updatePmTotal();
+}
+
+function addToCart() {
+  const selectedSize = document.querySelector('#sizeGrid .variation-btn.selected .vb-name');
+  const selectedExtras = Array.from(document.querySelectorAll('.extra-item.selected .extra-name')).map(e => e.textContent.trim());
+  const obs = document.getElementById('pmObs').value.trim();
+  const unitPrice = pmBasePrice + pmSizeExtra + pmExtras.reduce((s,e) => s+e, 0);
+  
+  let extrasText = [selectedSize?.textContent, ...selectedExtras, obs ? `"${obs}"` : ''].filter(Boolean).join(' · ');
+
+  const existing = cart.find(i => i.name === currentProduct.name && i.extras === extrasText);
+  if (existing) { existing.qty += pmQty; }
+  else { cart.push({ name: currentProduct.name, emoji: currentProduct.emoji, price: unitPrice, qty: pmQty, extras: extrasText }); }
+  
+  updateCart();
+  closeProduct();
+  showToast(`${currentProduct.emoji} Adicionado ao pedido!`);
+}
+
+// ══════ COUPON ══════
+function tryCoupon() {
+  const val = document.getElementById('couponInput').value.trim().toUpperCase();
+  const coupons = { 'PROMO10': 10, 'FRETEGRATIS': 0, 'DESC20': 20 };
+  if (coupons[val] !== undefined) {
+    applyCoupon(val, coupons[val]);
+  } else {
+    showToast('❌ Cupom inválido ou expirado');
+  }
+}
+
+function applyCoupon(code, pct) {
+  coupon = { code, pct };
+  document.getElementById('couponRow').style.display = 'none';
+  const applied = document.getElementById('couponApplied');
+  applied.style.display = 'flex';
+  document.getElementById('couponAppliedText').textContent = `${code} — ${pct}% OFF`;
+  updateCart();
+  showToast(`🎟️ Cupom ${code} aplicado!`);
+}
+
+function removeCoupon() {
+  coupon = null;
+  document.getElementById('couponRow').style.display = 'flex';
+  document.getElementById('couponApplied').style.display = 'none';
+  document.getElementById('couponInput').value = '';
+  updateCart();
+}
+
+// ══════ CHECKOUT ══════
+function openCheckout() {
+  if (cart.length === 0) return;
+  buildOrderSummary();
+  document.getElementById('checkoutModal').classList.add('open');
+  document.getElementById('successScreen').classList.remove('show');
+  document.getElementById('checkoutContent').style.display = 'block';
+  document.getElementById('checkoutTitle').textContent = 'Finalizar pedido';
+}
+
+function closeCheckout() { document.getElementById('checkoutModal').classList.remove('open'); }
+
+function buildOrderSummary() {
+  const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  const delivery = 5.99;
+  const discount = coupon ? (subtotal * coupon.pct / 100) : 0;
+  const total = subtotal + delivery - discount;
+  let html = '';
+  cart.forEach(i => { html += `<div class="os-item"><span>${i.qty}× ${i.name}</span><span>${fmt(i.price * i.qty)}</span></div>`; });
+  html += `<div class="os-item"><span>Taxa de entrega</span><span>${fmt(delivery)}</span></div>`;
+  if (discount > 0) html += `<div class="os-item" style="color:var(--green)"><span>Desconto (${coupon.code})</span><span>- ${fmt(discount)}</span></div>`;
+  html += `<div class="os-item total"><span>Total</span><span class="osi-val">${fmt(total)}</span></div>`;
+  document.getElementById('orderSummary').innerHTML = html;
+}
+
+function selectDelivery(el, type) {
+  document.querySelectorAll('.delivery-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('addrWrap').style.display = type === 'pickup' ? 'none' : 'block';
+}
+
+function selectPay(el) {
+  document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function confirmOrder() {
+  document.getElementById('checkoutContent').style.display = 'none';
+  document.getElementById('checkoutTitle').textContent = 'Pedido confirmado!';
+  document.getElementById('successScreen').classList.add('show');
+  cart = []; coupon = null; updateCart();
+}
+
+// ══════ CATEGORY FILTER ══════
+function filterSection(el, id) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const sec = document.getElementById('sec-' + id);
+  if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ══════ TOAST ══════
+function showToast(msg) {
+  const wrap = document.getElementById('toastWrap');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  wrap.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+</script>
+</body>
+</html>

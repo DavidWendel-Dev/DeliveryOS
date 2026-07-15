@@ -1,0 +1,46 @@
+# =============================================================================
+# DeliveryOS - Guardrail da pasta app/ (nao bloqueia acesso a app/public/)
+# =============================================================================
+# Este arquivo evita listagem e vazamento de arquivos sensiveis diretamente
+# nesta pasta, mas permite roteamento normal para /public/ abaixo.
+
+# Desabilita listagem de diretorio
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+# Remove server signature
+ServerSignature Off
+
+# Bloqueia arquivos sensiveis (.env, composer, package.json, artisan, etc.)
+<FilesMatch "\.(env|env\..+|log|ini|sh|bat|cmd|ps1|sql|sqlite|db|bak|backup|old|orig|save|swp|tmp|inc|lock|dist|md|yml|yaml)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Bloqueia arquivos de infra
+<FilesMatch "^(composer\.(json|lock)|package(-lock)?\.json|yarn\.lock|artisan|phpunit\.xml|vite\.config\.js|webpack\.config\.js)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Bloqueia dotfiles (.env, .git, .htaccess)
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

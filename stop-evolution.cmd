@@ -1,0 +1,2 @@
+@echo off
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$procs = Get-CimInstance Win32_Process | Where-Object { (($_.Name -eq 'cmd.exe') -or ($_.Name -eq 'node.exe')) -and ($_.CommandLine -like '*DeliveryOS\\evolution-api*') }; if ($procs) { $procs | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; Write-Host ('Stopped ' + @($procs).Count + ' process(es).') } else { Write-Host 'No Evolution process found.' }"

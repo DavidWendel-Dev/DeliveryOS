@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeliveryOS — Seu restaurante online hoje</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --black: #080808;
+  --orange: #FF5500;
+  --orange-dim: rgba(255,85,0,0.12);
+  --yellow: #FFE500;
+  --white: #FFFFFF;
+  --gray: #A0A0A0;
+  --gray-dim: #1A1A1A;
+  --line: rgba(255,255,255,0.08);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--black);
+  color: var(--white);
+  overflow-x: hidden;
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  background-size: 180px;
+  opacity: .4;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 48px;
+  background: linear-gradient(to bottom, rgba(8,8,8,1), rgba(8,8,8,0));
+}
+.logo {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px; font-weight: 800;
+  color: var(--white); text-decoration: none; letter-spacing: -.02em;
+}
+.logo em { color: var(--orange); font-style: normal; }
+.nav-cta {
+  background: var(--orange); color: var(--white);
+  font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500;
+  padding: 10px 24px; border-radius: 100px; border: none;
+  cursor: pointer; text-decoration: none;
+  transition: transform .2s, background .2s;
+}
+.nav-cta:hover { background: #ff6a1f; transform: scale(1.03); }
+
+/* ── HERO ── */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: flex-start;
+  padding: 0 48px; padding-top: 80px;
+  overflow: hidden;
+}
+
+.hero-bg-glow {
+  position: absolute; top: -20%; right: -10%;
+  width: 700px; height: 700px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,85,0,0.2) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--orange-dim); border: 1px solid rgba(255,85,0,0.3);
+  color: var(--orange); font-size: 12px; font-weight: 500; letter-spacing: .08em;
+  text-transform: uppercase; padding: 6px 14px; border-radius: 100px;
+  margin-bottom: 32px;
+}
+.hero-tag::before { content: '●'; font-size: 8px; animation: blink 1.5s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(48px, 7vw, 96px);
+  font-weight: 800; line-height: .95; letter-spacing: -.04em;
+  max-width: 900px; margin-bottom: 32px;
+}
+.hero h1 .line-orange { color: var(--orange); display: block; }
+.hero h1 .line-outline {
+  -webkit-text-stroke: 2px rgba(255,255,255,0.2);
+  color: transparent; display: block;
+}
+
+.hero-sub {
+  font-size: 18px; font-weight: 300; color: var(--gray);
+  max-width: 480px; line-height: 1.7; margin-bottom: 48px;
+}
+
+.hero-actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.btn-primary {
+  background: var(--orange); color: var(--white);
+  font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 500;
+  padding: 16px 36px; border-radius: 100px; border: none;
+  cursor: pointer; text-decoration: none;
+  transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 0 40px rgba(255,85,0,0.35);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 48px rgba(255,85,0,0.5); }
+.btn-ghost {
+  color: var(--gray); font-size: 15px; text-decoration: none;
+  display: flex; align-items: center; gap: 8px; transition: color .2s;
+}
+.btn-ghost:hover { color: var(--white); }
+
+.hero-scroll {
+  position: absolute; bottom: 48px; left: 48px;
+  display: flex; align-items: center; gap: 12px;
+  color: rgba(255,255,255,0.2); font-size: 12px; letter-spacing: .1em; text-transform: uppercase;
+}
+.scroll-line {
+  width: 40px; height: 1px; background: rgba(255,255,255,0.15);
+  position: relative; overflow: hidden;
+}
+.scroll-line::after {
+  content: ''; position: absolute; left: -100%; top: 0;
+  width: 100%; height: 100%; background: var(--orange);
+  animation: slide 2s ease-in-out infinite;
+}
+@keyframes slide { 0%{left:-100%} 100%{left:100%} }
+
+/* ── MARQUEE ── */
+.marquee-wrap {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 18px 0; overflow: hidden;
+  background: rgba(255,85,0,0.04);
+}
+.marquee-track {
+  display: flex; gap: 0;
+  animation: marquee 20s linear infinite;
+  width: max-content;
+}
+.marquee-item {
+  display: flex; align-items: center; gap: 24px;
+  padding: 0 32px;
+  font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.35);
+  letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+}
+.marquee-item .dot { color: var(--orange); font-size: 18px; }
+@keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ── SECTIONS ── */
+section { position: relative; z-index: 1; }
+
+.section-label {
+  font-size: 11px; font-weight: 500; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--orange);
+  display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+}
+.section-label::before { content: ''; width: 24px; height: 1px; background: var(--orange); }
+
+/* ── FEATURES ── */
+.features {
+  padding: 120px 48px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.features-left .section-label { margin-bottom: 24px; }
+.features-left h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(36px, 4vw, 56px); font-weight: 800; line-height: 1.05;
+  letter-spacing: -.03em; margin-bottom: 20px;
+}
+.features-left p { font-size: 16px; color: var(--gray); line-height: 1.8; }
+
+.features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.feat-card {
+  background: var(--gray-dim); padding: 28px;
+  transition: background .2s;
+}
+.feat-card:hover { background: #222; }
+.feat-card:first-child { border-radius: 16px 0 0 0; }
+.feat-card:nth-child(2) { border-radius: 0 16px 0 0; }
+.feat-card:nth-child(3) { border-radius: 0 0 0 16px; }
+.feat-card:last-child { border-radius: 0 0 16px 0; }
+.feat-icon {
+  width: 36px; height: 36px; margin-bottom: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; background: var(--orange-dim);
+  border-radius: 8px;
+}
+.feat-title { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+.feat-desc { font-size: 13px; color: var(--gray); line-height: 1.6; }
+
+/* ── HOW IT WORKS ── */
+.how {
+  padding: 120px 48px;
+  border-bottom: 1px solid var(--line);
+}
+.how-header { max-width: 600px; margin-bottom: 80px; }
+.how-header h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(36px, 4vw, 52px); font-weight: 800;
+  line-height: 1.05; letter-spacing: -.03em; margin-top: 16px;
+}
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+.step { padding: 40px 40px 40px 0; border-right: 1px solid var(--line); }
+.step:last-child { border: none; padding-right: 0; padding-left: 40px; }
+.step:nth-child(2) { padding-left: 40px; }
+.step-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 72px; font-weight: 800; line-height: 1;
+  color: rgba(255,255,255,0.04); margin-bottom: -16px;
+}
+.step-title { font-size: 18px; font-weight: 500; margin-bottom: 12px; }
+.step-desc { font-size: 14px; color: var(--gray); line-height: 1.7; }
+.step-tag {
+  display: inline-block; margin-top: 16px;
+  background: var(--orange-dim); color: var(--orange);
+  font-size: 11px; font-weight: 500; padding: 4px 10px;
+  border-radius: 100px; letter-spacing: .04em;
+}
+
+/* ── PRICE ── */
+.price-section {
+  padding: 80px 48px 120px;
+  border-bottom: 1px solid var(--line);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+}
+.price-left h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(36px, 4vw, 52px); font-weight: 800;
+  line-height: 1.05; letter-spacing: -.03em; margin: 16px 0 20px;
+}
+.price-left p { font-size: 16px; color: var(--gray); line-height: 1.7; max-width: 420px; }
+
+.price-card {
+  background: var(--gray-dim);
+  border: 1px solid var(--line);
+  border-radius: 24px; padding: 48px;
+  position: relative; overflow: hidden;
+}
+.price-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(to right, var(--orange), var(--yellow));
+}
+.price-glow {
+  position: absolute; bottom: -40%; right: -20%;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,85,0,0.15), transparent 70%);
+  pointer-events: none;
+}
+.price-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, var(--orange), var(--yellow));
+  color: #000; font-size: 11px; font-weight: 700;
+  padding: 4px 12px; border-radius: 100px; letter-spacing: .06em;
+  text-transform: uppercase; margin-bottom: 28px;
+}
+.price-amount {
+  font-family: 'Syne', sans-serif;
+  font-size: 96px; font-weight: 800; line-height: .9;
+  letter-spacing: -.04em; margin-bottom: 4px;
+}
+.price-amount .currency {
+  font-size: 36px; vertical-align: top; margin-top: 14px;
+  display: inline-block; color: var(--orange);
+}
+.price-note {
+  font-size: 14px; color: var(--gray); margin-bottom: 36px; font-style: italic;
+}
+.price-divider { height: 1px; background: var(--line); margin-bottom: 32px; }
+.price-features { list-style: none; display: grid; gap: 14px; margin-bottom: 36px; }
+.price-features li {
+  display: flex; align-items: flex-start; gap: 12px;
+  font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.5;
+}
+.price-features li::before {
+  content: '✓'; color: var(--orange); font-weight: 700;
+  flex-shrink: 0; margin-top: 1px;
+}
+.price-cta {
+  width: 100%; padding: 16px;
+  background: var(--orange); color: var(--white);
+  font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 500;
+  border: none; border-radius: 12px; cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 0 32px rgba(255,85,0,0.3);
+}
+.price-cta:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(255,85,0,0.5); }
+
+/* ── PROOF ── */
+.proof {
+  padding: 120px 48px;
+  border-bottom: 1px solid var(--line);
+}
+.proof-header { text-align: center; max-width: 600px; margin: 0 auto 80px; }
+.proof-header h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 4vw, 48px); font-weight: 800;
+  line-height: 1.1; letter-spacing: -.03em; margin-top: 16px;
+}
+.testimonials { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.testi-card {
+  background: var(--gray-dim); border: 1px solid var(--line);
+  border-radius: 16px; padding: 28px;
+  transition: border-color .2s;
+}
+.testi-card:hover { border-color: rgba(255,85,0,0.3); }
+.stars { color: var(--orange); font-size: 14px; margin-bottom: 16px; letter-spacing: 2px; }
+.testi-text { font-size: 15px; color: rgba(255,255,255,0.75); line-height: 1.7; margin-bottom: 24px; font-style: italic; }
+.testi-author { display: flex; align-items: center; gap: 12px; }
+.testi-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; background: var(--orange-dim);
+  border: 1px solid rgba(255,85,0,0.2);
+}
+.testi-name { font-size: 14px; font-weight: 500; }
+.testi-place { font-size: 12px; color: var(--gray); margin-top: 2px; }
+
+/* ── NUMBERS ── */
+.numbers {
+  padding: 80px 48px;
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255,85,0,0.03);
+}
+.num-item {
+  padding: 40px; border-right: 1px solid var(--line); text-align: center;
+}
+.num-item:last-child { border: none; }
+.num-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 52px; font-weight: 800;
+  line-height: 1; letter-spacing: -.04em;
+  color: var(--white); margin-bottom: 8px;
+}
+.num-val span { color: var(--orange); }
+.num-label { font-size: 13px; color: var(--gray); line-height: 1.5; }
+
+/* ── FAQ ── */
+.faq { padding: 120px 48px; border-bottom: 1px solid var(--line); }
+.faq-inner { display: grid; grid-template-columns: 1fr 1.5fr; gap: 80px; align-items: start; }
+.faq-left h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 3.5vw, 48px); font-weight: 800;
+  line-height: 1.1; letter-spacing: -.03em; margin-top: 16px;
+}
+.faq-left p { font-size: 15px; color: var(--gray); line-height: 1.7; margin-top: 20px; }
+.faq-list { display: grid; gap: 2px; }
+.faq-item {
+  background: var(--gray-dim); border-radius: 12px; overflow: hidden;
+}
+.faq-q {
+  padding: 20px 24px; font-size: 15px; font-weight: 500;
+  display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer; user-select: none; gap: 16px;
+}
+.faq-icon { color: var(--orange); font-size: 18px; flex-shrink: 0; transition: transform .3s; }
+.faq-a {
+  max-height: 0; overflow: hidden; transition: max-height .3s ease;
+  font-size: 14px; color: var(--gray); line-height: 1.7;
+}
+.faq-a-inner { padding: 0 24px 20px; }
+.faq-item.open .faq-icon { transform: rotate(45deg); }
+.faq-item.open .faq-a { max-height: 200px; }
+
+/* ── CTA FINAL ── */
+.cta-final {
+  padding: 120px 48px;
+  text-align: center; position: relative; overflow: hidden;
+}
+.cta-final-glow {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 600px; height: 400px; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,85,0,0.12), transparent 70%);
+  pointer-events: none;
+}
+.cta-final h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(40px, 6vw, 80px); font-weight: 800;
+  line-height: .95; letter-spacing: -.04em;
+  margin-bottom: 24px; position: relative; z-index: 1;
+}
+.cta-final h2 span { color: var(--orange); }
+.cta-final p {
+  font-size: 18px; color: var(--gray); max-width: 440px;
+  margin: 0 auto 48px; line-height: 1.7; position: relative; z-index: 1;
+}
+.cta-final-actions { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; position: relative; z-index: 1; }
+.cta-final-sub { margin-top: 20px; font-size: 13px; color: rgba(255,255,255,0.25); position: relative; z-index: 1; }
+
+/* ── FOOTER ── */
+footer {
+  padding: 40px 48px;
+  border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 16px;
+}
+.footer-logo {
+  font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800;
+  text-decoration: none; color: var(--white);
+}
+.footer-logo em { color: var(--orange); font-style: normal; }
+.footer-copy { font-size: 13px; color: rgba(255,255,255,0.25); }
+.footer-links { display: flex; gap: 24px; }
+.footer-links a { font-size: 13px; color: rgba(255,255,255,0.3); text-decoration: none; transition: color .2s; }
+.footer-links a:hover { color: var(--white); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  .hero { padding: 0 24px; padding-top: 80px; }
+  .hero-scroll { left: 24px; }
+  .features { grid-template-columns: 1fr; gap: 48px; padding: 80px 24px; }
+  .how { padding: 80px 24px; }
+  .steps { grid-template-columns: 1fr; }
+  .step { border-right: none; border-bottom: 1px solid var(--line); padding: 32px 0 !important; }
+  .step:last-child { border: none; }
+  .price-section { grid-template-columns: 1fr; gap: 48px; padding: 80px 24px; }
+  .proof { padding: 80px 24px; }
+  .testimonials { grid-template-columns: 1fr; }
+  .numbers { grid-template-columns: 1fr 1fr; }
+  .num-item:nth-child(2) { border-right: none; }
+  .faq { padding: 80px 24px; }
+  .faq-inner { grid-template-columns: 1fr; gap: 48px; }
+  .cta-final { padding: 80px 24px; }
+  footer { padding: 32px 24px; flex-direction: column; text-align: center; }
+  .price-amount { font-size: 72px; }
+}
+
+/* ── ANIMATIONS ── */
+.reveal {
+  opacity: 0; transform: translateY(32px);
+  transition: opacity .7s ease, transform .7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">Delivery<em>OS</em></a>
+  <a href="#plano" class="nav-cta">Começar agora — R$20/mês</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-glow"></div>
+  <div class="hero-tag">Plataforma de delivery</div>
+  <h1>
+    Seu restaurante
+    <span class="line-orange">online em</span>
+    <span class="line-outline">minutos.</span>
+  </h1>
+  <p class="hero-sub">Cardápio digital, pedidos em tempo real, cupons, fidelidade, rastreamento e muito mais. Tudo por um preço fixo que nunca muda.</p>
+  <div class="hero-actions">
+    <a href="#plano" class="btn-primary">Criar minha loja grátis</a>
+    <a href="#funcionalidades" class="btn-ghost">Ver funcionalidades →</a>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div>Role para descobrir</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item"><span class="dot">✦</span> Cardápio digital</div>
+    <div class="marquee-item"><span class="dot">✦</span> Pedidos em tempo real</div>
+    <div class="marquee-item"><span class="dot">✦</span> Pagamento via PIX</div>
+    <div class="marquee-item"><span class="dot">✦</span> Cupons & promoções</div>
+    <div class="marquee-item"><span class="dot">✦</span> Programa de fidelidade</div>
+    <div class="marquee-item"><span class="dot">✦</span> Rastreamento de entrega</div>
+    <div class="marquee-item"><span class="dot">✦</span> App do entregador</div>
+    <div class="marquee-item"><span class="dot">✦</span> Relatórios completos</div>
+    <div class="marquee-item"><span class="dot">✦</span> WhatsApp integrado</div>
+    <div class="marquee-item"><span class="dot">✦</span> QR Code de mesa</div>
+    <!-- duplicate for seamless loop -->
+    <div class="marquee-item"><span class="dot">✦</span> Cardápio digital</div>
+    <div class="marquee-item"><span class="dot">✦</span> Pedidos em tempo real</div>
+    <div class="marquee-item"><span class="dot">✦</span> Pagamento via PIX</div>
+    <div class="marquee-item"><span class="dot">✦</span> Cupons & promoções</div>
+    <div class="marquee-item"><span class="dot">✦</span> Programa de fidelidade</div>
+    <div class="marquee-item"><span class="dot">✦</span> Rastreamento de entrega</div>
+    <div class="marquee-item"><span class="dot">✦</span> App do entregador</div>
+    <div class="marquee-item"><span class="dot">✦</span> Relatórios completos</div>
+    <div class="marquee-item"><span class="dot">✦</span> WhatsApp integrado</div>
+    <div class="marquee-item"><span class="dot">✦</span> QR Code de mesa</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features reveal" id="funcionalidades">
+  <div class="features-left">
+    <div class="section-label">Funcionalidades</div>
+    <h2>Tudo que seu restaurante precisa para vender online</h2>
+    <p>Enquanto outros cobram R$200, R$300 por mês — com planos, limites e taxas escondidas — a gente entrega tudo por um preço único, fixo e para sempre.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🛒</div>
+      <div class="feat-title">Loja completa</div>
+      <div class="feat-desc">Página própria com seu logo, banner, categorias e produtos. Bonita no celular e no computador.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">⚡</div>
+      <div class="feat-title">Pedidos ao vivo</div>
+      <div class="feat-desc">Painel Kanban com alerta sonoro. Veja cada pedido em tempo real e avance com um clique.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🎟️</div>
+      <div class="feat-title">Cupons & promoções</div>
+      <div class="feat-desc">Crie cupons de %, valor fixo, frete grátis, aniversário e primeira compra sem limite.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">⭐</div>
+      <div class="feat-title">Fidelidade com pontos</div>
+      <div class="feat-desc">Seu cliente acumula pontos a cada pedido e resgata como desconto. Automático.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📍</div>
+      <div class="feat-title">Rastreamento</div>
+      <div class="feat-desc">O cliente acompanha o pedido em tempo real. Transparência que gera confiança.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <div class="feat-title">Relatórios</div>
+      <div class="feat-desc">Veja seus produtos mais vendidos, horários de pico, ticket médio e muito mais.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">💳</div>
+      <div class="feat-title">PIX & cartão</div>
+      <div class="feat-desc">Aceite PIX automático, cartão de crédito/débito, dinheiro e vale-refeição.</div>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📱</div>
+      <div class="feat-title">QR Code de mesa</div>
+      <div class="feat-desc">Cliente escaneia, pede e paga. Sem garçom, sem espera, sem erro.</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how reveal">
+  <div class="how-header">
+    <div class="section-label">Como funciona</div>
+    <h2>Do zero ao primeiro pedido em menos de 1 hora</h2>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Crie sua conta</div>
+      <div class="step-desc">Cadastre o restaurante com nome, logo e horários. Sem burocracia, sem documento, sem espera de aprovação.</div>
+      <span class="step-tag">5 minutos</span>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">Monte seu cardápio</div>
+      <div class="step-desc">Adicione categorias, produtos, fotos, variações e preços. Ou importe tudo de uma planilha de uma vez.</div>
+      <span class="step-tag">30 minutos</span>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">Divulgue e venda</div>
+      <div class="step-desc">Compartilhe o link deliveryos.com.br/seurestaurante no WhatsApp, Instagram e pronto. O pedido chega direto no painel.</div>
+      <span class="step-tag">Imediato</span>
+    </div>
+  </div>
+</section>
+
+<!-- PRICE -->
+<section class="price-section reveal" id="plano">
+  <div class="price-left">
+    <div class="section-label">Preço</div>
+    <h2>Um plano.<br>Para sempre.</h2>
+    <p>Sem tiers, sem features bloqueadas, sem surpresa na fatura. R$20 por mês, tudo incluso, e esse preço nunca vai mudar para quem assinar agora.</p>
+  </div>
+  <div class="price-card">
+    <div class="price-glow"></div>
+    <div class="price-badge">✦ Completo</div>
+    <div class="price-amount"><span class="currency">R$</span>20</div>
+    <div class="price-note">por mês · preço fixo para sempre</div>
+    <div class="price-divider"></div>
+    <ul class="price-features">
+      <li>Loja própria com URL personalizada</li>
+      <li>Produtos e categorias ilimitados</li>
+      <li>Painel de pedidos em tempo real</li>
+      <li>PIX automático, cartão e mais formas de pagamento</li>
+      <li>Cupons, promoções e programa de fidelidade</li>
+      <li>Rastreamento de entrega ao vivo</li>
+      <li>App do entregador (PWA)</li>
+      <li>Relatórios e analytics completos</li>
+      <li>QR Code de mesa para delivery presencial</li>
+      <li>WhatsApp integrado com o painel</li>
+      <li>Suporte por chat</li>
+      <li>Sem comissão por pedido</li>
+    </ul>
+    <button class="price-cta">Começar agora — R$20/mês</button>
+  </div>
+</section>
+
+<!-- NUMBERS -->
+<div class="numbers reveal">
+  <div class="num-item">
+    <div class="num-val">+<span>2.400</span></div>
+    <div class="num-label">Restaurantes ativos na plataforma</div>
+  </div>
+  <div class="num-item">
+    <div class="num-val"><span>98</span>%</div>
+    <div class="num-label">Taxa de satisfação dos clientes</div>
+  </div>
+  <div class="num-item">
+    <div class="num-val">+<span>180k</span></div>
+    <div class="num-label">Pedidos processados por mês</div>
+  </div>
+  <div class="num-item">
+    <div class="num-val"><span>R$20</span></div>
+    <div class="num-label">Preço fixo que nunca vai subir</div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="proof reveal">
+  <div class="proof-header">
+    <div class="section-label">Depoimentos</div>
+    <h2>Restaurantes reais. Resultados reais.</h2>
+  </div>
+  <div class="testimonials">
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"Em 40 minutos eu tinha minha loja no ar. Meus clientes amaram o link do WhatsApp — agora recebo pedidos direto pelo painel sem confusão."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">🍕</div>
+        <div>
+          <div class="testi-name">Carlos Andrade</div>
+          <div class="testi-place">Pizzaria do Carlão · São Paulo, SP</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"Paguei R$180/mês na outra plataforma por menos funcionalidades. No DeliveryOS pago R$20 e ainda tenho programa de pontos. Não tem como voltar atrás."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">🍔</div>
+        <div>
+          <div class="testi-name">Fernanda Lima</div>
+          <div class="testi-place">Burguer da Fer · Curitiba, PR</div>
+        </div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p class="testi-text">"O QR Code de mesa mudou meu restaurante. Os clientes pedem sozinhos, eu atendo mais mesas com menos funcionários. Melhor investimento que fiz."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">🍣</div>
+        <div>
+          <div class="testi-name">Roberto Tanaka</div>
+          <div class="testi-place">Sushi Tanaka · Belo Horizonte, MG</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq reveal">
+  <div class="faq-inner">
+    <div class="faq-left">
+      <div class="section-label">Dúvidas</div>
+      <h2>Perguntas frequentes</h2>
+      <p>Não encontrou o que precisava? Fale com a gente pelo chat — respondemos em minutos.</p>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">O preço de R$20 realmente nunca muda? <span class="faq-icon">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Sim. Quem assinar pelo preço de R$20 mantém esse valor para sempre, independente de qualquer atualização que fizermos na plataforma. É nosso compromisso com você.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Tem comissão por pedido? <span class="faq-icon">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Zero. Diferente dos grandes players do mercado, não cobramos nada sobre seus pedidos. R$20 por mês é tudo que você paga, não importa quanto você venda.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Preciso saber programar para configurar? <span class="faq-icon">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Não. A plataforma foi pensada para donos de restaurante, não para técnicos. O cadastro é visual, intuitivo, e a maioria consegue colocar a loja no ar em menos de 1 hora.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Posso usar meu próprio domínio? <span class="faq-icon">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Sim! Você pode usar sua URL personalizada (deliveryos.com.br/seurestaurante) ou apontar um domínio próprio como pedidos.pizzariaxyz.com.br. Incluso no plano.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Como funciona o pagamento via PIX? <span class="faq-icon">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">O cliente gera um QR Code PIX no checkout, paga, e a confirmação chega automática no seu painel. Sem intermediário, o dinheiro cai direto na sua conta.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Posso cancelar quando quiser? <span class="faq-icon">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Sim, sem multa, sem burocracia. Cancele pelo painel em qualquer momento. Seu plano segue ativo até o final do período já pago.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA FINAL -->
+<section class="cta-final reveal">
+  <div class="cta-final-glow"></div>
+  <h2>Seu restaurante<br>merece vender<br><span>mais hoje.</span></h2>
+  <p>Crie sua conta agora e tenha sua loja online em menos de uma hora. R$20 por mês, para sempre.</p>
+  <div class="cta-final-actions">
+    <a href="#" class="btn-primary">Criar minha loja — R$20/mês</a>
+  </div>
+  <div class="cta-final-sub">Sem cartão de crédito para começar · Cancele quando quiser</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">Delivery<em>OS</em></a>
+  <div class="footer-links">
+    <a href="#">Termos</a>
+    <a href="#">Privacidade</a>
+    <a href="#">Suporte</a>
+  </div>
+  <div class="footer-copy">© 2025 DeliveryOS. Todos os direitos reservados.</div>
+</footer>
+
+<script>
+// FAQ toggle
+document.querySelectorAll('.faq-q').forEach(q => {
+  q.addEventListener('click', () => {
+    const item = q.parentElement;
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  });
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

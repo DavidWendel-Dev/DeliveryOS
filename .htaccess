@@ -1,0 +1,47 @@
+# =============================================================================
+# DeliveryOS - Guardrail da raiz do projeto (nao bloqueia acesso a subpastas)
+# =============================================================================
+# Este arquivo evita listagem da raiz e vazamento de arquivos sensiveis
+# (documentacao, .env da Evolution, HTMLs de mockup), mas NAO impede o
+# Apache de rotear ate /DeliveryOS/app/public/
+
+# Desabilita listagem de diretorio
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
+
+# Remove server signature
+ServerSignature Off
+
+# Bloqueia acesso direto a arquivos sensiveis nesta pasta
+<FilesMatch "\.(env|env\..+|log|ini|sh|bat|cmd|ps1|sql|sqlite|db|bak|backup|old|orig|save|swp|tmp|inc|lock|dist|md|yml|yaml|json|toml|xml)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Bloqueia HTMLs de mockup e infra na raiz
+<FilesMatch "^(admin-restaurante\.html|loja-cliente\.html|modelo-app\.html|deliveryos-landpage\.html|start-evolution\.cmd|stop-evolution\.cmd)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Bloqueia dotfiles (.env, .git, .htaccess)
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1A1C23">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>DeliveryOS Motoboy</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #1A1C23;
+  --surface:  #22252F;
+  --surface2: #2A2E3A;
+  --surface3: #323747;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.13);
+  --green:    #00E676;
+  --green-d:  rgba(0,230,118,0.12);
+  --green-b:  rgba(0,230,118,0.25);
+  --orange:   #FF6B00;
+  --orange-d: rgba(255,107,0,0.15);
+  --red:      #FF3D57;
+  --red-d:    rgba(255,61,87,0.15);
+  --blue:     #4D9CFF;
+  --blue-d:   rgba(77,156,255,0.15);
+  --yellow:   #FFD60A;
+  --yellow-d: rgba(255,214,10,0.12);
+  --white:    #FFFFFF;
+  --t1:       rgba(255,255,255,0.95);
+  --t2:       rgba(255,255,255,0.60);
+  --t3:       rgba(255,255,255,0.30);
+  --t4:       rgba(255,255,255,0.12);
+}
+
+html, body {
+  height: 100%; overflow: hidden;
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg); color: var(--t1);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* ══════════════════════════════
+   PHONE FRAME (demo only)
+══════════════════════════════ */
+.demo-bg {
+  min-height: 100vh;
+  background: #0D0E12;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.demo-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px; font-weight: 600;
+  color: rgba(255,255,255,0.25); letter-spacing: .1em;
+  text-transform: uppercase; text-align: center; margin-top: 12px;
+}
+
+.phone-frame {
+  width: 390px; height: 844px;
+  border-radius: 50px; overflow: hidden;
+  position: relative;
+  box-shadow:
+    0 0 0 10px #1a1a1a,
+    0 0 0 12px #333,
+    0 40px 80px rgba(0,0,0,.7);
+  flex-shrink: 0;
+}
+
+/* Notch */
+.notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 126px; height: 34px; background: #000;
+  border-radius: 0 0 20px 20px; z-index: 999;
+}
+.notch-cam {
+  position: absolute; right: 24px; top: 50%; transform: translateY(-50%);
+  width: 12px; height: 12px; background: #1a1a1a;
+  border-radius: 50%; border: 2px solid #333;
+}
+
+/* ══════════════════════════════
+   APP SHELL
+══════════════════════════════ */
+.app {
+  width: 100%; height: 100%;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  position: relative;
+}
+
+/* ══════════════════════════════
+   STATUS BAR
+══════════════════════════════ */
+.status-bar {
+  height: 44px; flex-shrink: 0;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  padding: 0 28px 6px;
+  background: transparent;
+  position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+}
+.sb-time { font-size: 15px; font-weight: 700; color: var(--white); }
+.sb-icons { display: flex; align-items: center; gap: 6px; }
+.sb-signal { display: flex; align-items: flex-end; gap: 1.5px; }
+.sb-bar { width: 3px; background: var(--white); border-radius: 1px; }
+.sb-wifi { font-size: 14px; color: var(--white); }
+.sb-battery {
+  width: 24px; height: 12px; border: 1.5px solid var(--white);
+  border-radius: 3px; display: flex; align-items: center; padding: 1.5px;
+  position: relative;
+}
+.sb-battery::after {
+  content: ''; position: absolute; right: -4px; top: 50%; transform: translateY(-50%);
+  width: 2px; height: 6px; background: var(--white); border-radius: 0 1px 1px 0;
+}
+.sb-battery-fill { height: 100%; width: 80%; background: var(--green); border-radius: 1px; }
+
+/* ══════════════════════════════
+   MAP
+══════════════════════════════ */
+.map-area {
+  position: absolute; inset: 0;
+  background: #1e2130;
+  overflow: hidden;
+}
+
+/* SVG map grid lines */
+.map-area::before {
+  content: '';
+  position: absolute; inset: -50%;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 40px 40px;
+  transform: rotate(-8deg) scale(1.5);
+}
+
+/* Road SVG */
+.map-svg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  overflow: visible;
+}
+
+/* Route line animated */
+.route-path {
+  fill: none; stroke: var(--blue); stroke-width: 4;
+  stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 600; stroke-dashoffset: 600;
+  filter: drop-shadow(0 0 6px rgba(77,156,255,.6));
+  transition: stroke-dashoffset 2s ease;
+}
+.route-path.drawn { stroke-dashoffset: 0; }
+
+/* Roads background */
+.road-main { fill: none; stroke: #2d3348; stroke-width: 14; stroke-linecap: round; }
+.road-sec  { fill: none; stroke: #272b3a; stroke-width: 8; stroke-linecap: round; }
+
+/* Moto position pin */
+.moto-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  transition: top 3s ease, left 3s ease;
+}
+.moto-ring {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 2px solid var(--green);
+  animation: ring-pulse 2.5s ease-in-out infinite;
+}
+@keyframes ring-pulse {
+  0%  { transform: translate(-50%,-50%) scale(.8); opacity: .8; }
+  70% { transform: translate(-50%,-50%) scale(1.8); opacity: 0; }
+  100%{ transform: translate(-50%,-50%) scale(.8); opacity: 0; }
+}
+.moto-dot {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--green); border: 3px solid #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  box-shadow: 0 0 16px rgba(0,230,118,.6), 0 2px 8px rgba(0,0,0,.5);
+  position: relative; z-index: 1;
+}
+
+/* Map markers */
+.map-marker {
+  position: absolute; transform: translate(-50%, -100%);
+  display: flex; flex-direction: column; align-items: center;
+  z-index: 5;
+}
+.marker-bubble {
+  padding: 6px 10px; border-radius: 10px;
+  font-size: 11px; font-weight: 700; white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0,0,0,.4);
+  display: flex; align-items: center; gap: 5px;
+}
+.marker-bubble::after {
+  content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+}
+.marker-rest { background: var(--orange); color: white; }
+.marker-rest::after { border-top: 6px solid var(--orange); }
+.marker-client { background: var(--green); color: #000; }
+.marker-client::after { border-top: 6px solid var(--green); }
+.marker-tail { width: 2px; height: 6px; background: currentColor; }
+
+/* Map controls */
+.map-controls {
+  position: absolute; right: 16px; top: 100px; z-index: 15;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.map-ctrl-btn {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,.4);
+  transition: background .15s;
+}
+.map-ctrl-btn:active { background: var(--surface2); }
+
+/* Speed indicator */
+.speed-hud {
+  position: absolute; left: 16px; top: 100px; z-index: 15;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 14px; padding: 10px 12px; text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,.4);
+  min-width: 60px;
+}
+.speed-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 24px; font-weight: 800; color: var(--white); line-height: 1;
+}
+.speed-unit { font-size: 10px; color: var(--t3); margin-top: 2px; font-weight: 500; }
+
+/* Compass */
+.compass {
+  position: absolute; left: 16px; top: 185px; z-index: 15;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  box-shadow: 0 4px 12px rgba(0,0,0,.4);
+}
+
+/* ══════════════════════════════
+   TOP HUD
+══════════════════════════════ */
+.top-hud {
+  position: absolute; top: 54px; left: 16px; right: 16px; z-index: 20;
+  display: flex; gap: 8px;
+}
+.hud-pill {
+  display: flex; align-items: center; gap: 7px;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 12px; padding: 8px 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4);
+  font-size: 12px; font-weight: 600; color: var(--t1);
+  cursor: pointer; transition: background .15s;
+}
+.hud-pill:active { background: var(--surface2); }
+.hud-pill .dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+}
+.online-pill { background: var(--green-b); border-color: rgba(0,230,118,.3); }
+.online-pill .dot { background: var(--green); animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+.hud-spacer { flex: 1; }
+.hud-earn {
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 12px; padding: 8px 12px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.4);
+  font-size: 11px; color: var(--t2); line-height: 1.3;
+}
+.hud-earn strong { display: block; font-size: 14px; font-weight: 700; color: var(--green); }
+
+/* ══════════════════════════════
+   BOTTOM CARD
+══════════════════════════════ */
+.bottom-card {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 30;
+  background: var(--surface);
+  border-radius: 24px 24px 0 0;
+  border-top: 1px solid var(--border2);
+  box-shadow: 0 -8px 40px rgba(0,0,0,.5);
+  overflow: hidden;
+  transition: transform .35s cubic-bezier(.22,.68,0,1.1);
+}
+.bc-handle {
+  display: flex; justify-content: center; padding: 12px 0 4px;
+}
+.bc-handle-bar {
+  width: 36px; height: 4px; border-radius: 2px; background: var(--border2);
+}
+
+/* ══════════════════════════════
+   STATES
+══════════════════════════════ */
+.state { display: none; }
+.state.active { display: block; }
+
+/* ── STATE: IDLE ── */
+.idle-body { padding: 4px 20px 32px; }
+.idle-status {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+}
+.idle-avatar {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: var(--surface2); display: flex; align-items: center;
+  justify-content: center; font-size: 24px; border: 1px solid var(--border2);
+  flex-shrink: 0;
+}
+.idle-name { font-size: 16px; font-weight: 700; }
+.idle-sub { font-size: 12px; color: var(--t3); margin-top: 2px; }
+.idle-toggle {
+  margin-left: auto;
+  width: 52px; height: 28px; border-radius: 14px;
+  background: var(--green); cursor: pointer; position: relative;
+  transition: background .2s; flex-shrink: 0;
+}
+.idle-toggle::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; border-radius: 50%; background: white;
+  transition: left .2s; box-shadow: 0 1px 4px rgba(0,0,0,.3);
+}
+.idle-toggle.off { background: var(--surface3); }
+.idle-toggle.off::after { left: 27px; }
+
+.stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 20px; }
+.stat-box {
+  background: var(--surface2); border-radius: 12px; padding: 12px;
+  border: 1px solid var(--border); text-align: center;
+}
+.stat-val {
+  font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800;
+  line-height: 1; color: var(--white);
+}
+.stat-label { font-size: 10px; color: var(--t3); margin-top: 4px; font-weight: 500; letter-spacing: .02em; }
+.stat-green { color: var(--green); }
+.stat-blue  { color: var(--blue); }
+
+.idle-waiting {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--green-d); border: 1px solid rgba(0,230,118,.2);
+  border-radius: 14px; padding: 14px 16px;
+}
+.wait-spinner {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 2.5px solid rgba(0,230,118,.2);
+  border-top-color: var(--green);
+  animation: spin 1s linear infinite; flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.wait-text { font-size: 13px; font-weight: 600; color: var(--green); line-height: 1.4; }
+.wait-sub { font-size: 11px; color: rgba(0,230,118,.6); margin-top: 2px; }
+
+/* ── STATE: NEW RIDE ── */
+.new-ride-card { padding: 0 20px 32px; }
+.new-ride-alert {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--orange-d); border: 1px solid rgba(255,107,0,.3);
+  border-radius: 12px; padding: 10px 14px; margin-bottom: 16px;
+  animation: alertPulse 1s ease-in-out infinite;
+}
+@keyframes alertPulse { 0%,100%{border-color:rgba(255,107,0,.3)} 50%{border-color:rgba(255,107,0,.7)} }
+.alert-icon { font-size: 20px; animation: shake .5s ease-in-out infinite; flex-shrink: 0; }
+@keyframes shake { 0%,100%{transform:rotate(0)} 25%{transform:rotate(-10deg)} 75%{transform:rotate(10deg)} }
+.alert-text { font-size: 13px; font-weight: 700; color: var(--orange); }
+.alert-sub { font-size: 11px; color: rgba(255,107,0,.7); margin-top: 1px; }
+.alert-timer {
+  margin-left: auto; flex-shrink: 0;
+  font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800;
+  color: var(--orange);
+}
+
+.ride-summary {
+  background: var(--surface2); border-radius: 14px;
+  border: 1px solid var(--border); overflow: hidden; margin-bottom: 16px;
+}
+.ride-route {
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 0;
+}
+.route-point {
+  display: flex; align-items: flex-start; gap: 12px;
+}
+.route-icon-col { display: flex; flex-direction: column; align-items: center; width: 20px; flex-shrink: 0; }
+.route-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+}
+.route-dot-rest { background: var(--orange); margin-top: 4px; }
+.route-dot-client { background: var(--green); margin-top: 4px; }
+.route-line { width: 2px; height: 28px; background: var(--border2); margin: 3px 0; }
+.route-point-info { flex: 1; }
+.route-point-type { font-size: 10px; font-weight: 700; color: var(--t3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+.route-point-name { font-size: 13px; font-weight: 700; color: var(--t1); }
+.route-point-addr { font-size: 11px; color: var(--t2); margin-top: 1px; }
+
+.ride-meta {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  border-top: 1px solid var(--border);
+}
+.ride-meta-item {
+  padding: 12px 14px; text-align: center;
+  border-right: 1px solid var(--border);
+}
+.ride-meta-item:last-child { border: none; }
+.rmi-val {
+  font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; line-height: 1;
+}
+.rmi-label { font-size: 10px; color: var(--t3); margin-top: 4px; }
+
+.ride-payment {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px; border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--t2);
+}
+.ride-payment strong { color: var(--green); font-size: 14px; }
+
+.ride-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+.btn-decline {
+  padding: 15px; border-radius: 14px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px; font-weight: 700; color: var(--t2);
+  cursor: pointer; transition: all .15s;
+}
+.btn-decline:active { background: var(--surface3); }
+.btn-accept {
+  padding: 15px; border-radius: 14px;
+  background: var(--green); border: none;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px; font-weight: 700; color: #000;
+  cursor: pointer; transition: all .15s;
+  box-shadow: 0 4px 20px rgba(0,230,118,.35);
+}
+.btn-accept:active { transform: scale(.97); }
+
+/* ── STATE: COLLECTING ── */
+.collecting-body { padding: 4px 20px 32px; }
+.step-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 16px;
+}
+.step-badge {
+  font-size: 10px; font-weight: 700; padding: 4px 10px;
+  border-radius: 100px; text-transform: uppercase; letter-spacing: .06em;
+}
+.step-badge-collect { background: var(--orange-d); color: var(--orange); border: 1px solid rgba(255,107,0,.3); }
+.step-badge-deliver { background: var(--green-d); color: var(--green); border: 1px solid rgba(0,230,118,.3); }
+.step-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; line-height: 1.1; flex: 1; }
+
+.dest-card {
+  background: var(--surface2); border-radius: 14px;
+  border: 1px solid var(--border); padding: 14px 16px;
+  margin-bottom: 14px; display: flex; gap: 12px; align-items: flex-start;
+}
+.dest-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.dest-icon-orange { background: var(--orange-d); }
+.dest-icon-green  { background: var(--green-d); }
+.dest-name { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+.dest-addr { font-size: 12px; color: var(--t2); line-height: 1.5; }
+.dest-dist { font-size: 11px; color: var(--t3); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+
+.nav-strip {
+  display: flex; gap: 8px; margin-bottom: 14px;
+}
+.nav-step {
+  flex: 1; display: flex; align-items: center; gap: 6px;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 10px 10px;
+  font-size: 12px; font-weight: 600; color: var(--t2);
+}
+.nav-step .nav-step-icon { font-size: 16px; }
+.nav-step.active { border-color: var(--blue); background: var(--blue-d); color: var(--blue); }
+
+.btn-big {
+  width: 100%; padding: 16px;
+  border-radius: 14px; border: none;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px; font-weight: 700; cursor: pointer;
+  transition: all .15s; display: flex; align-items: center; justify-content: center; gap: 10px;
+}
+.btn-orange { background: var(--orange); color: white; box-shadow: 0 4px 20px rgba(255,107,0,.3); }
+.btn-orange:active { transform: scale(.98); }
+.btn-green  { background: var(--green); color: #000; box-shadow: 0 4px 20px rgba(0,230,118,.35); }
+.btn-green:active { transform: scale(.98); }
+
+/* ── STATE: DONE ── */
+.done-body { padding: 4px 20px 32px; text-align: center; }
+.done-icon {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--green-d); border: 2px solid var(--green);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 36px; margin: 4px auto 16px;
+  animation: popIn .4s cubic-bezier(.22,.68,0,1.6);
+}
+@keyframes popIn { from{transform:scale(0)} to{transform:scale(1)} }
+.done-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+.done-sub { font-size: 13px; color: var(--t2); line-height: 1.6; margin-bottom: 20px; }
+.done-earn-card {
+  background: var(--green-d); border: 1px solid rgba(0,230,118,.25);
+  border-radius: 16px; padding: 20px; margin-bottom: 16px;
+}
+.done-earn-label { font-size: 12px; color: var(--green); margin-bottom: 6px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.done-earn-val {
+  font-family: 'Syne', sans-serif; font-size: 40px; font-weight: 800;
+  color: var(--green); line-height: 1;
+}
+.done-earn-sub { font-size: 12px; color: rgba(0,230,118,.6); margin-top: 6px; }
+.done-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.done-stat {
+  background: var(--surface2); border-radius: 12px; padding: 14px;
+  border: 1px solid var(--border); text-align: center;
+}
+.ds-val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+.ds-label { font-size: 11px; color: var(--t3); margin-top: 4px; }
+
+/* Rating prompt */
+.rating-prompt { margin-bottom: 16px; }
+.rp-title { font-size: 13px; font-weight: 600; color: var(--t2); margin-bottom: 10px; }
+.stars-row { display: flex; gap: 8px; justify-content: center; }
+.star-btn {
+  font-size: 32px; cursor: pointer; transition: transform .15s;
+  filter: grayscale(1) brightness(.4);
+}
+.star-btn:hover, .star-btn.active { filter: none; transform: scale(1.2); }
+
+/* ══════════════════════════════
+   BOTTOM NAV
+══════════════════════════════ */
+.bottom-nav {
+  position: absolute; bottom: 0; left: 0; right: 0; z-index: 35;
+  height: 80px; background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-around;
+  padding: 0 8px 16px;
+}
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 600; color: var(--t3);
+  cursor: pointer; padding: 8px 20px; border-radius: 12px; transition: all .15s;
+}
+.nav-item.active { color: var(--green); }
+.nav-item:active { background: var(--surface2); }
+.nav-icon { font-size: 20px; }
+
+/* ══════════════════════════════
+   NOTIFICATION TOAST
+══════════════════════════════ */
+.notif-toast {
+  position: absolute; top: 60px; left: 12px; right: 12px; z-index: 100;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 16px; padding: 12px 14px;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.6);
+  transform: translateY(-100px); opacity: 0;
+  transition: all .35s cubic-bezier(.22,.68,0,1.2);
+}
+.notif-toast.show { transform: translateY(0); opacity: 1; }
+.notif-app-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--orange); display: flex; align-items: center;
+  justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.notif-title { font-size: 13px; font-weight: 700; }
+.notif-body { font-size: 11px; color: var(--t2); margin-top: 2px; }
+.notif-time { margin-left: auto; font-size: 11px; color: var(--t3); flex-shrink: 0; }
+
+/* ══════════════════════════════
+   HISTORY SCREEN
+══════════════════════════════ */
+.screen { position: absolute; inset: 0; z-index: 25; background: var(--bg); transform: translateX(100%); transition: transform .3s ease; overflow-y: auto; }
+.screen.open { transform: translateX(0); }
+.screen-header {
+  padding: 52px 20px 16px; display: flex; align-items: center; gap: 12px;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 1;
+}
+.screen-back {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--surface2); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; cursor: pointer; flex-shrink: 0;
+}
+.screen-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+.screen-body { padding: 16px; }
+
+.history-item {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px; margin-bottom: 10px;
+}
+.hi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.hi-num { font-size: 13px; font-weight: 700; }
+.hi-time { font-size: 11px; color: var(--t3); }
+.hi-earn { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; color: var(--green); }
+.hi-route { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--t2); margin-bottom: 8px; }
+.hi-arrow { color: var(--t4); }
+.hi-foot { display: flex; gap: 12px; }
+.hi-tag {
+  font-size: 11px; font-weight: 600; padding: 3px 8px;
+  border-radius: 100px;
+}
+.hi-tag-done { background: var(--green-d); color: var(--green); }
+.hi-tag-dist { background: var(--surface2); color: var(--t3); }
+.hi-tag-time { background: var(--surface2); color: var(--t3); }
+
+/* ══════════════════════════════
+   EARNINGS SCREEN
+══════════════════════════════ */
+.earnings-header-card {
+  background: linear-gradient(135deg, #0d2b1a, #0a1f13);
+  border: 1px solid rgba(0,230,118,.15);
+  border-radius: 16px; padding: 20px; margin-bottom: 16px;
+}
+.earnings-today-label { font-size: 11px; color: rgba(0,230,118,.6); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+.earnings-today-val { font-family: 'Syne', sans-serif; font-size: 44px; font-weight: 800; color: var(--green); line-height: 1; margin-bottom: 12px; }
+.earnings-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+.eg-item { text-align: center; }
+.eg-val { font-size: 16px; font-weight: 700; color: var(--white); }
+.eg-label { font-size: 10px; color: var(--t3); margin-top: 2px; }
+.week-bars { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; align-items: flex-end; height: 80px; margin-bottom: 6px; }
+.wbar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wbar { width: 100%; border-radius: 4px 4px 0 0; background: var(--surface3); transition: height .5s ease; }
+.wbar.today { background: var(--green); }
+.wbar-day { font-size: 9px; color: var(--t3); font-weight: 600; }
+.withdraw-btn {
+  width: 100%; padding: 14px; border-radius: 12px;
+  background: var(--green); border: none;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px; font-weight: 700; color: #000;
+  cursor: pointer; margin-top: 16px;
+  box-shadow: 0 4px 20px rgba(0,230,118,.3);
+}
+
+/* ══════════════════════════════
+   COUNTDOWN TIMER
+══════════════════════════════ */
+.svg-timer {
+  position: relative; display: inline-block;
+}
+.timer-circle {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+.timer-track { fill: none; stroke: rgba(255,107,0,.15); stroke-width: 3; }
+.timer-fill {
+  fill: none; stroke: var(--orange); stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset .9s linear;
+}
+
+/* ══════════════════════════════
+   DEMO NAV BUTTONS (outside frame)
+══════════════════════════════ */
+.demo-controls {
+  display: flex; flex-direction: column; gap: 8px;
+  align-self: center;
+}
+.demo-btn {
+  padding: 10px 18px; border-radius: 8px;
+  background: #1e2130; border: 1px solid rgba(255,255,255,.1);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px; font-weight: 600; color: rgba(255,255,255,.6);
+  cursor: pointer; transition: all .15s; white-space: nowrap;
+}
+.demo-btn:hover { background: #272c3e; color: rgba(255,255,255,.9); }
+.demo-btn.active { border-color: var(--green); color: var(--green); background: rgba(0,230,118,.08); }
+.demo-section { font-size: 10px; color: rgba(255,255,255,.25); letter-spacing: .08em; text-transform: uppercase; margin: 8px 0 4px; }
+</style>
+</head>
+<body>
+
+<div class="demo-bg">
+
+  <!-- DEMO CONTROLS -->
+  <div class="demo-controls">
+    <div class="demo-section">Estados do app</div>
+    <button class="demo-btn active" onclick="setState('idle',this)">🟢 Online · Aguardando</button>
+    <button class="demo-btn" onclick="setState('newride',this)">🔔 Nova corrida chegou</button>
+    <button class="demo-btn" onclick="setState('collecting',this)">🛵 Indo buscar no restaurante</button>
+    <button class="demo-btn" onclick="setState('delivering',this)">📦 Entregando ao cliente</button>
+    <button class="demo-btn" onclick="setState('done',this)">✅ Entrega concluída</button>
+    <div class="demo-section">Telas</div>
+    <button class="demo-btn" onclick="openScreen('history')">📋 Histórico de corridas</button>
+    <button class="demo-btn" onclick="openScreen('earnings')">💰 Meus ganhos</button>
+  </div>
+
+  <!-- PHONE -->
+  <div>
+    <div class="phone-frame">
+      <div class="notch"><div class="notch-cam"></div></div>
+
+      <!-- NOTIFICATION TOAST -->
+      <div class="notif-toast" id="notifToast">
+        <div class="notif-app-icon">🍕</div>
+        <div>
+          <div class="notif-title">Nova corrida disponível!</div>
+          <div class="notif-body">Pizzaria do Zé → R. das Flores, 123</div>
+        </div>
+        <div class="notif-time">agora</div>
+      </div>
+
+      <!-- STATUS BAR -->
+      <div class="status-bar">
+        <div class="sb-time" id="clock">20:14</div>
+        <div class="sb-icons">
+          <div class="sb-signal">
+            <div class="sb-bar" style="height:4px"></div>
+            <div class="sb-bar" style="height:7px"></div>
+            <div class="sb-bar" style="height:10px"></div>
+            <div class="sb-bar" style="height:13px"></div>
+          </div>
+          <div class="sb-wifi">📶</div>
+          <div class="sb-battery"><div class="sb-battery-fill"></div></div>
+        </div>
+      </div>
+
+      <!-- MAP -->
+      <div class="map-area">
+        <svg class="map-svg" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
+          <!-- Roads -->
+          <path class="road-main" d="M0,420 Q120,380 200,350 Q280,320 390,300"/>
+          <path class="road-main" d="M0,300 Q80,290 150,320 Q250,360 390,420"/>
+          <path class="road-main" d="M200,0 Q190,150 200,350 Q210,550 200,844"/>
+          <path class="road-main" d="M0,500 Q200,490 390,510"/>
+          <path class="road-sec" d="M80,0 Q85,200 80,844"/>
+          <path class="road-sec" d="M300,0 Q295,200 300,844"/>
+          <path class="road-sec" d="M0,200 Q390,195 390,200"/>
+          <path class="road-sec" d="M0,650 Q200,640 390,655"/>
+          <!-- Buildings hint -->
+          <rect x="20" y="220" width="40" height="50" rx="3" fill="#252a38" opacity=".7"/>
+          <rect x="70" y="230" width="30" height="40" rx="3" fill="#252a38" opacity=".5"/>
+          <rect x="240" y="380" width="50" height="60" rx="3" fill="#252a38" opacity=".6"/>
+          <rect x="310" y="210" width="55" height="70" rx="3" fill="#252a38" opacity=".7"/>
+          <rect x="30" y="540" width="60" height="45" rx="3" fill="#252a38" opacity=".5"/>
+          <rect x="250" y="540" width="45" height="55" rx="3" fill="#252a38" opacity=".6"/>
+          <!-- Route line -->
+          <path class="route-path" id="routePath" d="M200,480 Q190,430 195,390 Q200,350 220,320 Q240,290 260,270"/>
+          <!-- Zone circle -->
+          <circle cx="195" cy="390" r="70" fill="none" stroke="rgba(0,230,118,0.06)" stroke-width="1" stroke-dasharray="4 4"/>
+        </svg>
+
+        <!-- Moto pin -->
+        <div class="moto-pin" id="motoPin" style="top:480px;left:200px">
+          <div class="moto-ring"></div>
+          <div class="moto-dot">🛵</div>
+        </div>
+
+        <!-- Markers -->
+        <div class="map-marker" id="markerRest" style="top:280px;left:260px;display:none">
+          <div class="marker-bubble marker-rest">🍕 Pizzaria do Zé</div>
+          <div class="marker-tail" style="color:#FF6B00"></div>
+        </div>
+        <div class="map-marker" id="markerClient" style="top:200px;left:310px;display:none">
+          <div class="marker-bubble marker-client">🏠 Maria S.</div>
+          <div class="marker-tail" style="color:#00E676"></div>
+        </div>
+
+        <!-- HUD -->
+        <div class="speed-hud">
+          <div class="speed-val" id="speedVal">0</div>
+          <div class="speed-unit">km/h</div>
+        </div>
+        <div class="compass">🧭</div>
+        <div class="map-controls">
+          <div class="map-ctrl-btn">＋</div>
+          <div class="map-ctrl-btn">－</div>
+          <div class="map-ctrl-btn">📍</div>
+        </div>
+
+        <!-- Top HUD -->
+        <div class="top-hud">
+          <div class="hud-pill online-pill">
+            <div class="dot"></div>
+            Online
+          </div>
+          <div class="hud-spacer"></div>
+          <div class="hud-earn">
+            <div class="hud-earn">Hoje<strong id="hudEarning">R$ 87,50</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ BOTTOM CARD ══ -->
+      <div class="bottom-card" id="bottomCard">
+        <div class="bc-handle"><div class="bc-handle-bar"></div></div>
+
+        <!-- IDLE STATE -->
+        <div class="state active" id="state-idle">
+          <div class="idle-body">
+            <div class="idle-status">
+              <div class="idle-avatar">👨‍🦱</div>
+              <div>
+                <div class="idle-name">João Motoboy</div>
+                <div class="idle-sub">ID #4821 · Zona Sul, SP</div>
+              </div>
+              <div class="idle-toggle" id="onlineToggle" onclick="toggleOnline()"></div>
+            </div>
+            <div class="stats-row">
+              <div class="stat-box">
+                <div class="stat-val stat-green">R$87</div>
+                <div class="stat-label">Ganhos hoje</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val">8</div>
+                <div class="stat-label">Corridas</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-val stat-blue">4.9⭐</div>
+                <div class="stat-label">Avaliação</div>
+              </div>
+            </div>
+            <div class="idle-waiting">
+              <div class="wait-spinner"></div>
+              <div>
+                <div class="wait-text">Aguardando novas corridas</div>
+                <div class="wait-sub">Você está na área de cobertura · 3 pedidos próximos</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- NEW RIDE STATE -->
+        <div class="state" id="state-newride">
+          <div class="new-ride-card">
+            <div class="new-ride-alert">
+              <div class="alert-icon">🔔</div>
+              <div>
+                <div class="alert-text">Nova corrida disponível!</div>
+                <div class="alert-sub">Aceite antes que outro entregador pegue</div>
+              </div>
+              <div class="alert-timer" id="countdownTimer">15</div>
+            </div>
+
+            <div class="ride-summary">
+              <div class="ride-route">
+                <div class="route-point">
+                  <div class="route-icon-col">
+                    <div class="route-dot route-dot-rest"></div>
+                    <div class="route-line"></div>
+                  </div>
+                  <div class="route-point-info">
+                    <div class="route-point-type">Buscar em</div>
+                    <div class="route-point-name">Pizzaria do Zé</div>
+                    <div class="route-point-addr">R. Augusta, 850 · Consolação</div>
+                  </div>
+                </div>
+                <div class="route-point">
+                  <div class="route-icon-col">
+                    <div class="route-dot route-dot-client"></div>
+                  </div>
+                  <div class="route-point-info">
+                    <div class="route-point-type">Entregar em</div>
+                    <div class="route-point-name">Maria Silva</div>
+                    <div class="route-point-addr">R. das Flores, 123 · Jardim Paulista</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ride-meta">
+                <div class="ride-meta-item">
+                  <div class="rmi-val" style="color:var(--green)">R$8,50</div>
+                  <div class="rmi-label">Você ganha</div>
+                </div>
+                <div class="ride-meta-item">
+                  <div class="rmi-val">3,2km</div>
+                  <div class="rmi-label">Distância total</div>
+                </div>
+                <div class="ride-meta-item">
+                  <div class="rmi-val">~18min</div>
+                  <div class="rmi-label">Estimativa</div>
+                </div>
+              </div>
+              <div class="ride-payment">
+                💳 Pedido já pago no app &nbsp;<strong>R$ 64,00</strong>
+              </div>
+            </div>
+
+            <div class="ride-actions">
+              <button class="btn-decline" onclick="setState('idle',null)">Recusar</button>
+              <button class="btn-accept" onclick="setState('collecting',null)">✓ Aceitar corrida</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLLECTING STATE -->
+        <div class="state" id="state-collecting">
+          <div class="collecting-body">
+            <div class="step-header">
+              <div>
+                <div class="step-badge step-badge-collect">Passo 1 de 2</div>
+                <div class="step-title">Buscar no<br>restaurante</div>
+              </div>
+            </div>
+
+            <div class="dest-card">
+              <div class="dest-icon dest-icon-orange">🍕</div>
+              <div>
+                <div class="dest-name">Pizzaria do Zé</div>
+                <div class="dest-addr">R. Augusta, 850 · Consolação, SP</div>
+                <div class="dest-dist">📍 1,4 km de você · ~8 min</div>
+              </div>
+            </div>
+
+            <div class="nav-strip">
+              <div class="nav-step active">
+                <div class="nav-step-icon">↑</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;">150m</div>
+                  <div style="font-size:10px;opacity:.7">Vire à dir</div>
+                </div>
+              </div>
+              <div class="nav-step">
+                <div class="nav-step-icon">⬆</div>
+                <div>
+                  <div style="font-size:12px;">R. Augusta</div>
+                  <div style="font-size:10px;opacity:.7">500m reto</div>
+                </div>
+              </div>
+              <div class="nav-step">
+                <div class="nav-step-icon">←</div>
+                <div>
+                  <div style="font-size:12px;">Destino</div>
+                  <div style="font-size:10px;opacity:.7">à esq 50m</div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-big btn-orange" onclick="setState('delivering',null)">
+              📦 Confirmar coleta no restaurante
+            </button>
+          </div>
+        </div>
+
+        <!-- DELIVERING STATE -->
+        <div class="state" id="state-delivering">
+          <div class="collecting-body">
+            <div class="step-header">
+              <div>
+                <div class="step-badge step-badge-deliver">Passo 2 de 2</div>
+                <div class="step-title">Entregar ao<br>cliente</div>
+              </div>
+            </div>
+
+            <div class="dest-card">
+              <div class="dest-icon dest-icon-green">🏠</div>
+              <div>
+                <div class="dest-name">Maria Silva</div>
+                <div class="dest-addr">R. das Flores, 123 · Apto 42B · Jardim Paulista</div>
+                <div class="dest-dist">📍 1,8 km · ~12 min · ⚙️ Portaria Bloco B</div>
+              </div>
+            </div>
+
+            <div class="nav-strip">
+              <div class="nav-step active">
+                <div class="nav-step-icon">⬆</div>
+                <div>
+                  <div style="font-size:13px;font-weight:700;">300m</div>
+                  <div style="font-size:10px;opacity:.7">Reto</div>
+                </div>
+              </div>
+              <div class="nav-step">
+                <div class="nav-step-icon">→</div>
+                <div>
+                  <div style="font-size:12px;">R. das Flores</div>
+                  <div style="font-size:10px;opacity:.7">400m reto</div>
+                </div>
+              </div>
+              <div class="nav-step">
+                <div class="nav-step-icon">📍</div>
+                <div>
+                  <div style="font-size:12px;">Destino</div>
+                  <div style="font-size:10px;opacity:.7">à dir</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-bottom:10px;">
+              <button style="flex:1;padding:12px;border-radius:12px;background:var(--surface2);border:1px solid var(--border2);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;">📞 Ligar</button>
+              <button style="flex:1;padding:12px;border-radius:12px;background:var(--surface2);border:1px solid var(--border2);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--t2);cursor:pointer;">💬 Mensagem</button>
+              <button style="flex:1;padding:12px;border-radius:12px;background:var(--blue-d);border:1px solid rgba(77,156,255,.3);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--blue);cursor:pointer;">🗺️ Waze</button>
+            </div>
+
+            <button class="btn-big btn-green" onclick="setState('done',null)">
+              ✓ Confirmar entrega
+            </button>
+          </div>
+        </div>
+
+        <!-- DONE STATE -->
+        <div class="state" id="state-done">
+          <div class="done-body">
+            <div class="done-icon">✓</div>
+            <div class="done-title">Entrega concluída!</div>
+            <div class="done-sub">Pedido #1047 entregue para Maria Silva com sucesso.</div>
+            <div class="done-earn-card">
+              <div class="done-earn-label">Você ganhou</div>
+              <div class="done-earn-val">R$8,50</div>
+              <div class="done-earn-sub">Crédito disponível para saque hoje</div>
+            </div>
+            <div class="done-stats">
+              <div class="done-stat">
+                <div class="ds-val">3,2km</div>
+                <div class="ds-label">Distância</div>
+              </div>
+              <div class="done-stat">
+                <div class="ds-val">22 min</div>
+                <div class="ds-label">Tempo total</div>
+              </div>
+            </div>
+            <div class="rating-prompt">
+              <div class="rp-title">Como foi a corrida?</div>
+              <div class="stars-row">
+                <div class="star-btn" onclick="rateStar(1)">⭐</div>
+                <div class="star-btn" onclick="rateStar(2)">⭐</div>
+                <div class="star-btn" onclick="rateStar(3)">⭐</div>
+                <div class="star-btn" onclick="rateStar(4)">⭐</div>
+                <div class="star-btn" onclick="rateStar(5)">⭐</div>
+              </div>
+            </div>
+            <button class="btn-big btn-green" onclick="setState('idle',null)" style="font-size:14px;">
+              Buscar próxima corrida →
+            </button>
+          </div>
+        </div>
+
+      </div><!-- /bottom-card -->
+
+      <!-- ══ HISTORY SCREEN ══ -->
+      <div class="screen" id="screen-history">
+        <div class="screen-header">
+          <div class="screen-back" onclick="closeScreen('history')">←</div>
+          <div class="screen-title">Histórico</div>
+        </div>
+        <div class="screen-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+            <div class="stat-box"><div class="stat-val stat-green">R$87,50</div><div class="stat-label">Hoje</div></div>
+            <div class="stat-box"><div class="stat-val">8</div><div class="stat-label">Corridas hoje</div></div>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;">Hoje — 8 corridas</div>
+          <div class="history-item">
+            <div class="hi-top">
+              <div><div class="hi-num">#1047</div><div class="hi-time">20:02 → 20:24</div></div>
+              <div class="hi-earn">+R$8,50</div>
+            </div>
+            <div class="hi-route"><span>🍕 Pizzaria do Zé</span><span class="hi-arrow">→</span><span>🏠 Maria S.</span></div>
+            <div class="hi-foot">
+              <span class="hi-tag hi-tag-done">✓ Entregue</span>
+              <span class="hi-tag hi-tag-dist">3,2km</span>
+              <span class="hi-tag hi-tag-time">22 min</span>
+            </div>
+          </div>
+          <div class="history-item">
+            <div class="hi-top">
+              <div><div class="hi-num">#1039</div><div class="hi-time">19:14 → 19:38</div></div>
+              <div class="hi-earn">+R$11,00</div>
+            </div>
+            <div class="hi-route"><span>🍔 Burguer House</span><span class="hi-arrow">→</span><span>🏠 Carlos A.</span></div>
+            <div class="hi-foot">
+              <span class="hi-tag hi-tag-done">✓ Entregue</span>
+              <span class="hi-tag hi-tag-dist">4,1km</span>
+              <span class="hi-tag hi-tag-time">24 min</span>
+            </div>
+          </div>
+          <div class="history-item">
+            <div class="hi-top">
+              <div><div class="hi-num">#1031</div><div class="hi-time">18:44 → 19:06</div></div>
+              <div class="hi-earn">+R$7,00</div>
+            </div>
+            <div class="hi-route"><span>🌮 Tacos & Co.</span><span class="hi-arrow">→</span><span>🏠 Fernanda L.</span></div>
+            <div class="hi-foot">
+              <span class="hi-tag hi-tag-done">✓ Entregue</span>
+              <span class="hi-tag hi-tag-dist">2,8km</span>
+              <span class="hi-tag hi-tag-time">22 min</span>
+            </div>
+          </div>
+          <div style="font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 10px;">Ontem — 11 corridas</div>
+          <div class="history-item">
+            <div class="hi-top">
+              <div><div class="hi-num">#1022</div><div class="hi-time">21:30 → 21:58</div></div>
+              <div class="hi-earn">+R$13,00</div>
+            </div>
+            <div class="hi-route"><span>🍣 Sushi Zen</span><span class="hi-arrow">→</span><span>🏠 Roberto T.</span></div>
+            <div class="hi-foot">
+              <span class="hi-tag hi-tag-done">✓ Entregue</span>
+              <span class="hi-tag hi-tag-dist">5,0km</span>
+              <span class="hi-tag hi-tag-time">28 min</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ EARNINGS SCREEN ══ -->
+      <div class="screen" id="screen-earnings">
+        <div class="screen-header">
+          <div class="screen-back" onclick="closeScreen('earnings')">←</div>
+          <div class="screen-title">Meus ganhos</div>
+        </div>
+        <div class="screen-body">
+          <div class="earnings-header-card">
+            <div class="earnings-today-label">Hoje</div>
+            <div class="earnings-today-val">R$87,50</div>
+            <div class="earnings-grid">
+              <div class="eg-item"><div class="eg-val">8</div><div class="eg-label">Corridas</div></div>
+              <div class="eg-item"><div class="eg-val">29km</div><div class="eg-label">Percorridos</div></div>
+              <div class="eg-item"><div class="eg-val">4h12</div><div class="eg-label">Online</div></div>
+            </div>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;">
+            <div style="font-size:12px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px;">Últimos 7 dias</div>
+            <div class="week-bars" id="weekBars"></div>
+            <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:13px;color:var(--t2);">
+              <span>Total semana</span><span style="font-weight:700;color:var(--white)">R$512,00</span>
+            </div>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <div style="font-size:13px;font-weight:700;">Saldo disponível</div>
+              <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--green);">R$512,00</div>
+            </div>
+            <div style="font-size:12px;color:var(--t3);line-height:1.6;">Disponível para saque via PIX a qualquer hora.</div>
+          </div>
+          <button class="withdraw-btn">💸 Sacar R$512,00 via PIX</button>
+        </div>
+      </div>
+
+      <!-- ══ BOTTOM NAV ══ -->
+      <div class="bottom-nav">
+        <div class="nav-item active">
+          <div class="nav-icon">🗺️</div>Mapa
+        </div>
+        <div class="nav-item" onclick="openScreen('history')">
+          <div class="nav-icon">📋</div>Corridas
+        </div>
+        <div class="nav-item" onclick="openScreen('earnings')">
+          <div class="nav-icon">💰</div>Ganhos
+        </div>
+        <div class="nav-item">
+          <div class="nav-icon">👤</div>Perfil
+        </div>
+      </div>
+
+    </div><!-- /phone-frame -->
+    <div class="demo-label">DeliveryOS Motoboy · PWA</div>
+  </div>
+
+</div><!-- /demo-bg -->
+
+<script>
+// ══ Clock ══
+function tick() {
+  const now = new Date();
+  document.getElementById('clock').textContent =
+    now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+}
+tick(); setInterval(tick, 10000);
+
+// ══ Week bars ══
+const weekData = [52, 78, 43, 91, 65, 88, 87];
+const weekDays = ['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+const maxVal = Math.max(...weekData);
+const barsHtml = weekData.map((v,i) =>
+  `<div class="wbar-col">
+    <div class="wbar ${i===6?'today':''}" style="height:${Math.round(v/maxVal*100)}%"></div>
+    <div class="wbar-day">${weekDays[i]}</div>
+  </div>`
+).join('');
+document.getElementById('weekBars').innerHTML = barsHtml;
+
+// ══ State machine ══
+let countdownInterval = null;
+
+function setState(s, btnEl) {
+  // Update demo buttons
+  if (btnEl) {
+    document.querySelectorAll('.demo-btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+  }
+
+  // Hide all states
+  document.querySelectorAll('.state').forEach(el => el.classList.remove('active'));
+  document.getElementById('state-' + s).classList.add('active');
+
+  // Map updates
+  const routePath = document.getElementById('routePath');
+  const motoPin = document.getElementById('motoPin');
+  const markerRest = document.getElementById('markerRest');
+  const markerClient = document.getElementById('markerClient');
+  const speedVal = document.getElementById('speedVal');
+
+  // Reset
+  routePath.classList.remove('drawn');
+  markerRest.style.display = 'none';
+  markerClient.style.display = 'none';
+  if (countdownInterval) clearInterval(countdownInterval);
+
+  if (s === 'idle') {
+    motoPin.style.top = '480px'; motoPin.style.left = '200px';
+    speedVal.textContent = '0';
+  }
+
+  if (s === 'newride') {
+    showNotif();
+    markerRest.style.display = 'flex';
+    markerClient.style.display = 'flex';
+    setTimeout(() => routePath.classList.add('drawn'), 100);
+    // Countdown
+    let t = 15;
+    document.getElementById('countdownTimer').textContent = t;
+    countdownInterval = setInterval(() => {
+      t--;
+      document.getElementById('countdownTimer').textContent = t;
+      if (t <= 0) { clearInterval(countdownInterval); setState('idle', null); }
+    }, 1000);
+  }
+
+  if (s === 'collecting') {
+    if (countdownInterval) clearInterval(countdownInterval);
+    markerRest.style.display = 'flex';
+    setTimeout(() => routePath.classList.add('drawn'), 100);
+    motoPin.style.top = '480px'; motoPin.style.left = '200px';
+    // Animate moto toward restaurant
+    setTimeout(() => { motoPin.style.top = '320px'; motoPin.style.left = '230px'; }, 500);
+    speedVal.textContent = '28';
+  }
+
+  if (s === 'delivering') {
+    markerRest.style.display = 'none';
+    markerClient.style.display = 'flex';
+    motoPin.style.top = '290px'; motoPin.style.left = '250px';
+    setTimeout(() => { motoPin.style.top = '200px'; motoPin.style.left = '300px'; }, 500);
+    speedVal.textContent = '34';
+  }
+
+  if (s === 'done') {
+    markerClient.style.display = 'none';
+    motoPin.style.top = '195px'; motoPin.style.left = '302px';
+    speedVal.textContent = '0';
+    document.getElementById('hudEarning').textContent = 'R$ 96,00';
+  }
+}
+
+// ══ Notif toast ══
+function showNotif() {
+  const t = document.getElementById('notifToast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ══ Online toggle ══
+function toggleOnline() {
+  document.getElementById('onlineToggle').classList.toggle('off');
+}
+
+// ══ Screens ══
+function openScreen(id) {
+  document.getElementById('screen-' + id).classList.add('open');
+}
+function closeScreen(id) {
+  document.getElementById('screen-' + id).classList.remove('open');
+}
+
+// ══ Star rating ══
+function rateStar(n) {
+  document.querySelectorAll('.star-btn').forEach((s,i) => {
+    s.classList.toggle('active', i < n);
+  });
+}
+</script>
+</body>
+</html>
